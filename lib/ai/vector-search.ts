@@ -87,14 +87,15 @@ export async function searchCode(
   const { repositoryId, query, limit = 10, minScore = 0.1, chunkType, language } = options;
 
   // Generate query embedding
+  const { model: activeModel } = getEmbeddingConfig();
   const queryEmbedding = await generateEmbeddingAsync(query);
   const queryVector = vectorToPgvector(queryEmbedding);
 
   // ── Vector similarity search ────────────────────────────────────────
-  // Build params for vector query: [repositoryId, ...filters, queryVector, limit]
-  const vectorParams: (string | number)[] = [repositoryId];
-  const vectorFilters: string[] = [`c."repositoryId" = $1`];
-  let vIdx = 2;
+  // Build params for vector query: [repositoryId, activeModel, ...filters, queryVector, limit]
+  const vectorParams: (string | number)[] = [repositoryId, activeModel];
+  const vectorFilters: string[] = [`c."repositoryId" = $1`, `e."model" = $2`];
+  let vIdx = 3;
   if (chunkType) { vectorFilters.push(`c."chunkType" = $${vIdx}`); vectorParams.push(chunkType); vIdx++; }
   if (language)  { vectorFilters.push(`c."language" = $${vIdx}`);  vectorParams.push(language);  vIdx++; }
   vectorParams.push(queryVector, Math.min(limit * 3, 30));

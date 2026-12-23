@@ -11,6 +11,7 @@
  * new language only needs a new branch + `detectLanguageFromPath` entry.
  */
 
+import * as ts from "typescript";
 import { getExtension } from "@/lib/ingestion/ignore";
 
 export type SymbolType =
@@ -301,6 +302,81 @@ function parseJava(content: string): Omit<ParseResult, "language"> {
 }
 
 /**
+ * Genuine AST-based parser for TypeScript and JavaScript using the TypeScript
+ * compiler AST. Extracts functions, classes, methods, interfaces, types,
+ * imports, and exports with exact 1-based line ranges.
+ */
+function parseWithTsAst(
+  filePath: string,
+  content: string,
+): Omit<ParseResult, "language"> {
+  const sourceFile = ts.createSourceFile(
+    filePath,
+    content,
+    ts.ScriptTarget.Latest,
+    true,
+  );
+  const symbols: ParsedSymbol[] = [];
+  const imports: ParsedImport[] = [];
+
+  const lineRange = (node: ts.Node) => {
+    const start = sourceFile.getLineAndCharacterOfPosition(node.getStart(sourceFile)).line + 1;
+    const end = sourceFile.getLineAndCharacterOfPosition(node.getEnd()).line + 1;
+    return { startLine: start, endLine: Math.max(start, end) };
+  };
+
+  function visit(node: ts.Node) {
+    if (ts.isFunctionDeclaration(node) && node.name) {
+      symbols.push({ name: node.name.text, type: "function", ...lineRange(node) });
+      if (ts.getCombinedModifierFlags(node) & ts.ModifierFlags.Export) {
+        symbols.push({ name: node.name.text, type: "export", ...lineRange(node) });
+      }
+    } else if (ts.isClassDeclaration(node) && node.name) {
+      symbols.push({ name: node.name.text, type: "class", ...lineRange(node) });
+    } else if (ts.isConstructorDeclaration(node)) {
+      symbols.push({ name: "constructor", type: "method", ...lineRange(node) });
+    } else if (ts.isMethodDeclaration(node) && ts.isIdentifier(node.name)) {
+      symbols.push({ name: node.name.text, type: "method", ...lineRange(node) });
+    } else if (ts.isInterfaceDeclaration(node)) {
+      symbols.push({ name: node.name.text, type: "interface", ...lineRange(node) });
+    } else if (ts.isTypeAliasDeclaration(node)) {
+      symbols.push({ name: node.name.text, type: "type", ...lineRange(node) });
+    } else if (ts.isVariableStatement(node)) {
+      for (const decl of node.declarationList.declarations) {
+        if (
+          ts.isIdentifier(decl.name) &&
+          decl.initializer &&
+          (ts.isArrowFunction(decl.initializer) || ts.isFunctionExpression(decl.initializer))
+        ) {
+          symbols.push({ name: decl.name.text, type: "function", ...lineRange(node) });
+        }
+      }
+    } else if (
+      ts.isCallExpression(node) &&
+      ts.isIdentifier(node.expression) &&
+      node.expression.text === "require" &&
+      node.arguments.length === 1 &&
+      ts.isStringLiteral(node.arguments[0])
+    ) {
+      imports.push({ specifier: node.arguments[0].text, kind: "require" });
+    } else if (ts.isImportDeclaration(node) && ts.isStringLiteral(node.moduleSpecifier)) {
+      imports.push({ specifier: node.moduleSpecifier.text, kind: "import" });
+    } else if (
+      ts.isExportDeclaration(node) &&
+      node.moduleSpecifier &&
+      ts.isStringLiteral(node.moduleSpecifier)
+    ) {
+      imports.push({ specifier: node.moduleSpecifier.text, kind: "export" });
+    }
+
+    ts.forEachChild(node, visit);
+  }
+
+  visit(sourceFile);
+  return { symbols, imports };
+}
+
+/**
  * Parse source content into symbols and imports.
  * Returns `language: null` for unsupported files.
  */
@@ -309,6 +385,12 @@ export function parseSource(path: string, content: string): ParseResult {
   if (!language) {
     return { language: null, symbols: [], imports: [] };
   }
-  const parsed = language === "Java" ? parseJava(content) : parseTsLike(content);
-  return { language, ...parsed };
+  if (language === "Java") {
+    return { language, ...parseJava(content) };
+  }
+  try {
+    return { language, ...parseWithTsAst(path, content) };
+  } catch {
+    return { language, ...parseTsLike(content) };
+  }
 }
