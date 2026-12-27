@@ -34,7 +34,7 @@ function emailShell(content: string): string {
 }
 
 export function verificationEmail(name: string | null, token: string): { subject: string; html: string; text: string } {
-  const verifyUrl = `${BASE_URL}/verify-email?token=${token}`;
+  const verifyUrl = `${BASE_URL}/api/auth/verify-email?token=${token}`;
   return {
     subject: "Verify your CodeAtlas email",
     text: `Welcome to CodeAtlas! Please verify your email by visiting: ${verifyUrl}`,
