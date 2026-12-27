@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 
 import { MobileNav, Sidebar } from "@/components/dashboard/dashboard-nav";
 import { UserMenu } from "@/components/dashboard/user-menu";
-import { safeSession } from "@/lib/session";
+import { requireSession } from "@/lib/session";
 
 export const metadata: Metadata = {
   robots: { index: false, follow: false },
@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 export default async function DashboardLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
-  const session = await safeSession();
+  const session = await requireSession();
 
   return (
     <div

@@ -64,9 +64,6 @@ export async function POST(req: Request) {
     });
   } catch (error) {
     console.error("[Resend Verification] Error:", error);
-    return NextResponse.json({
-      success: true,
-      message: "If an unverified account exists for this email, a verification link has been sent.",
-    });
+    return NextResponse.json({ success: false, error: "Verification email could not be requested. Please try again later." }, { status: 503 });
   }
 }

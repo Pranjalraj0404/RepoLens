@@ -2,13 +2,17 @@
 
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { Suspense, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import { AlertCircle, CheckCircle, Mail } from "lucide-react";
 
 function VerifyEmailContent() {
   const searchParams = useSearchParams();
   const verified = searchParams.get("verified");
   const error = searchParams.get("error");
+  const token = searchParams.get("token");
+  useEffect(() => {
+    if (token) window.location.replace("/api/auth/verify-email?token=" + encodeURIComponent(token));
+  }, [token]);
   const [resendEmail, setResendEmail] = useState("");
   const [resendLoading, setResendLoading] = useState(false);
   const [resendSuccess, setResendSuccess] = useState(false);
@@ -27,6 +31,10 @@ function VerifyEmailContent() {
         body: JSON.stringify({ email: resendEmail }),
       });
       const data = await res.json();
+      if (!res.ok || !data.success) {
+        setResendError(data.error || "Failed to resend. Please try again.");
+        return;
+      }
       setResendSuccess(true);
     } catch {
       setResendError("Failed to resend. Please try again.");
@@ -57,7 +65,8 @@ function VerifyEmailContent() {
     );
   }
 
-  if (error) {
+  if (token && !error) return <p role="status">Verifying your email...</p>;
+  {
     return (
       <div className="space-y-6 text-center">
         <div className="flex justify-center">
@@ -66,8 +75,8 @@ function VerifyEmailContent() {
           </div>
         </div>
         <div>
-          <h2 className="text-2xl font-bold text-zinc-100">Verification failed</h2>
-          <p className="text-zinc-400 mt-2">This verification link is invalid or has expired.</p>
+          <h2 className="text-2xl font-bold text-zinc-100">{error ? "Verification failed" : "Resend verification email"}</h2>
+          <p className="text-zinc-400 mt-2">{error ? "This verification link is invalid or has expired." : "Request a new link to activate your account."}</p>
         </div>
 
         <form onSubmit={handleResend} className="space-y-4 text-left">
@@ -104,7 +113,7 @@ function VerifyEmailContent() {
     );
   }
 
-  return null;
+
 }
 
 export default function VerifyEmailPage() {

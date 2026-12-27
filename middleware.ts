@@ -49,7 +49,7 @@ export const config = {
     "/architecture/:path*",
     "/impact/:path*",
     "/ai-insights/:path*",
-    "/login",
+    // Login itself validates the session in the Node runtime.
     // Forgot/reset password and verify-email are PUBLIC — do not middleware-protect them
   ],
 };

@@ -24,7 +24,7 @@ const slideVariants = {
   }),
 };
 
-export function AuthForm({ error, verified }: { error: string | null; verified?: boolean }) {
+export function AuthForm({ error, verified, githubEnabled = true, googleEnabled = false }: { error: string | null; verified?: boolean; githubEnabled?: boolean; googleEnabled?: boolean }) {
   const [mode, setMode] = useState<AuthMode>("signin");
   const [direction, setDirection] = useState(1);
   const [isLoading, setIsLoading] = useState(false);
@@ -89,7 +89,7 @@ export function AuthForm({ error, verified }: { error: string | null; verified?:
       });
 
       if (result?.error) {
-        setClientError("Invalid email or password. Please try again.");
+        setClientError("Invalid email or password, or email not verified. Check your inbox or resend verification.");
       } else if (result?.ok) {
         window.location.href = "/dashboard";
       }
@@ -139,7 +139,7 @@ export function AuthForm({ error, verified }: { error: string | null; verified?:
     }
   }
 
-  const displayError = error ?? clientError;
+  const displayError = clientError ?? error;
 
   return (
     <div className="w-full max-w-md space-y-8">
@@ -220,16 +220,16 @@ export function AuthForm({ error, verified }: { error: string | null; verified?:
         <button
           type="button"
           onClick={handleGitHub}
-          disabled={isLoading}
+          disabled={isLoading || !githubEnabled}
           className="flex items-center justify-center gap-3 w-full bg-white text-zinc-900 py-3 rounded-xl font-medium hover:opacity-90 transition-opacity disabled:opacity-50"
         >
           <GithubIcon className="h-5 w-5" />
-          Continue with GitHub
+          {githubEnabled ? "Continue with GitHub" : "GitHub sign-in not configured"}
         </button>
         <button
           type="button"
           onClick={handleGoogle}
-          disabled={isLoading}
+          disabled={isLoading || !googleEnabled}
           className="flex items-center justify-center gap-3 w-full bg-transparent border border-zinc-800 text-zinc-100 py-3 rounded-xl font-medium hover:bg-zinc-900/50 transition-colors disabled:opacity-50"
         >
           <svg className="w-5 h-5" viewBox="0 0 24 24">
@@ -238,10 +238,11 @@ export function AuthForm({ error, verified }: { error: string | null; verified?:
             <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z" fill="#FBBC05" />
             <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 12-4.53z" fill="#EA4335" />
           </svg>
-          Continue with Google
+          {googleEnabled ? "Continue with Google" : "Google sign-in not configured"}
         </button>
       </div>
 
+      <Link href="/verify-email" className="block text-center text-sm text-zinc-400 hover:text-zinc-100">Resend verification email</Link>
       {/* Divider */}
       <div className="relative flex items-center py-2">
         <div className="flex-grow border-t border-zinc-800/80" />

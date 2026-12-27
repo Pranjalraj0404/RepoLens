@@ -25,18 +25,18 @@ export const authConfig = {
     maxAge: 30 * 24 * 60 * 60, // 30 days
   },
   providers: [
-    GitHub({
+    ...(process.env.GITHUB_CLIENT_ID && process.env.GITHUB_CLIENT_SECRET ? [GitHub({
       clientId: process.env.GITHUB_CLIENT_ID,
       clientSecret: process.env.GITHUB_CLIENT_SECRET,
       authorization: {
         url: "https://github.com/login/oauth/authorize",
         params: { scope: "read:user user:email repo", prompt: "consent" },
       },
-    }),
-    Google({
+    })] : []),
+    ...(process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET ? [Google({
       clientId: process.env.GOOGLE_CLIENT_ID,
       clientSecret: process.env.GOOGLE_CLIENT_SECRET,
-    }),
+    })] : []),
     Credentials({
       name: "credentials",
       credentials: {

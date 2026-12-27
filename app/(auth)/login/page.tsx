@@ -111,7 +111,7 @@ export default async function LoginPage({
 
       {/* ── Right panel (form) ─────────────────────────────────────── */}
       <section className="w-full lg:w-[55%] flex flex-col justify-center items-center px-6 md:px-12 py-12 bg-[#0a0a0a]">
-        <AuthForm error={error} verified={verified} />
+        <AuthForm error={error} verified={verified} githubEnabled={Boolean(process.env.GITHUB_CLIENT_ID && process.env.GITHUB_CLIENT_SECRET)} googleEnabled={Boolean(process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET)} />
       </section>
 
       {/* Scanline keyframes */}
