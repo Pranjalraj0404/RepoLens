@@ -14,10 +14,14 @@ build/
 .turbo/
 .vercel/
 .cache/
+.eslintcache
+.stylelintcache
+.prettiercache
 
 # Environment and credentials (keep only documented placeholder templates)
 .env
 .env.*
+*.env
 .envrc
 !.env.example
 !.env.template
@@ -35,6 +39,7 @@ secrets.json
 # Test artifacts
 coverage/
 .nyc_output/
+.vitest/
 playwright-report/
 test-results/
 
@@ -42,26 +47,45 @@ test-results/
 *.log
 npm-debug.log*
 yarn-debug.log*
+yarn-error.log*
 pnpm-debug.log*
+.pnpm-debug.log*
+lerna-debug.log*
+*.tmp
+*.temp
+*.bak
+*.orig
 .DS_Store
+._*
+.Spotlight-V100
+.Trashes
 Thumbs.db
 ehthumbs.db
 Desktop.ini
+$RECYCLE.BIN/
 *.swp
 *.swo
 .idea/
+.vscode/
+.fleet/
 .freebuff/
+.gemini/
+.claude/
+.cursor/
+.codex/
 
 # Local data, database files and repository copies
 /data/
 /db-dumps/
 /backups/
 prisma/dev.db*
+prisma/*.db*
 *.sqlite
 *.sqlite3
 *.sqlite-wal
 *.sqlite-shm
 *.dump
+*.sql.gz
 
 # Numbered duplicate files/folders created by downloaded ZIP extraction
 * ([0-9]*).*
