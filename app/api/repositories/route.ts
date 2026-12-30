@@ -8,6 +8,8 @@ import { prisma } from "@/services/db";
 
 const FULL_NAME_RE = /^[\w.-]+\/[\w.-]+$/;
 
+export const maxDuration = 300;
+
 export async function GET() {
   try {
     const user = await requireApiUser();
