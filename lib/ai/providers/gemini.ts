@@ -31,12 +31,12 @@ export class GeminiProvider implements AIProvider {
 
   private getModel(): GenerativeModel {
     if (!this.model) {
-      const key = process.env.GEMINI_API_KEY;
+      const key = process.env.GEMINI_API_KEY?.trim();
       if (!key) throw new Error("GEMINI_API_KEY is not configured");
       this.genAI = new GoogleGenerativeAI(key);
       this.model = this.genAI.getGenerativeModel({
-        model: process.env.GEMINI_MODEL || "gemini-2.5-flash",
-      });
+        model: process.env.GEMINI_MODEL?.trim() || "gemini-2.5-flash",
+      }, { timeout: 30_000 });
     }
     return this.model;
   }
@@ -46,7 +46,9 @@ export class GeminiProvider implements AIProvider {
       const model = this.getModel();
       const result = await model.generateContent("ping");
       return result.response.text().length > 0;
-    } catch {
+    } catch (error) {
+      const status = (error as { status?: number } | null)?.status;
+      console.warn("[gemini] Health check failed", typeof status === "number" ? `HTTP ${status}` : "configuration or connectivity error");
       return false;
     }
   }
