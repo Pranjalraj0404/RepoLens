@@ -245,43 +245,15 @@ export function DashboardView({ user, stats, repositories = [] }: DashboardViewP
                 <Shield size={14} style={{ color: '#aa3000' }} />
               </div>
             </div>
-            <div className="flex flex-col gap-6">
-              {/* Insight Item 1 */}
-              <div className="relative pl-6" style={{ borderLeft: '2px solid #aa3000' }}>
-                <div className="absolute w-2 h-2 rounded-full"
-                     style={{ left: '-5px', top: '6px', background: '#aa3000', boxShadow: '0 0 8px rgba(170,48,0,0.8)' }} />
-                <div className="font-mono text-xs mb-1 uppercase tracking-widest" style={{ color: '#aa3000' }}>Architecture Risk</div>
-                <div className="text-sm leading-tight mb-2" style={{ color: '#e2e2e8' }}>
-                  Circular dependency detected between <code className="px-1 py-0.5 rounded text-xs" style={{ background: 'rgba(255,255,255,0.1)' }}>AuthService</code> and <code className="px-1 py-0.5 rounded text-xs" style={{ background: 'rgba(255,255,255,0.1)' }}>UserService</code>.
-                </div>
-                <Link href="/architecture" className="font-mono text-xs flex items-center gap-1 transition-colors" style={{ color: '#8b949e' }}>
-                  Review trace →
-                </Link>
-              </div>
-
-              {/* Insight Item 2 */}
-              <div className="relative pl-6" style={{ borderLeft: '2px solid rgba(255,255,255,0.1)' }}>
-                <div className="absolute w-2 h-2 rounded-full" style={{ left: '-5px', top: '6px', background: 'rgba(255,255,255,0.2)' }} />
-                <div className="font-mono text-xs mb-1 uppercase tracking-widest" style={{ color: '#8b949e' }}>Optimization</div>
-                <div className="text-sm leading-tight mb-2" style={{ color: '#e2e2e8' }}>
-                  Database query in <code className="px-1 py-0.5 rounded text-xs" style={{ background: 'rgba(255,255,255,0.1)' }}>getProductCatalog()</code> lacks index utilization.
-                </div>
-                <Link href="/impact" className="font-mono text-xs flex items-center gap-1 transition-colors" style={{ color: '#8b949e' }}>
-                  View plan →
-                </Link>
-              </div>
-
-              {/* Insight Item 3 */}
-              <div className="relative pl-6" style={{ borderLeft: '2px solid rgba(255,255,255,0.1)' }}>
-                <div className="absolute w-2 h-2 rounded-full" style={{ left: '-5px', top: '6px', background: 'rgba(255,255,255,0.2)' }} />
-                <div className="font-mono text-xs mb-1 uppercase tracking-widest" style={{ color: '#9d3a49' }}>Security Advisory</div>
-                <div className="text-sm leading-tight mb-2" style={{ color: '#e2e2e8' }}>
-                  Outdated dependency <code className="px-1 py-0.5 rounded text-xs" style={{ background: 'rgba(255,255,255,0.1)' }}>lodash &lt; 4.17.21</code> found.
-                </div>
-                <Link href="/ai-insights" className="font-mono text-xs flex items-center gap-1 transition-colors" style={{ color: '#8b949e' }}>
-                  Generate patch →
-                </Link>
-              </div>
+            <div className="flex flex-col gap-4 pb-6">
+              <p className="text-sm" style={{ color: '#e2e2e8' }}>
+                {indexedCount > 0
+                  ? `Analyze ${indexedCount} indexed repositories for dependency patterns, codebase structure, and change impact.`
+                  : "Index a repository to generate codebase insights."}
+              </p>
+              <p className="text-xs" style={{ color: '#8b949e' }}>
+                {stats.dependencies.toLocaleString()} mapped dependencies across your connected repositories.
+              </p>
             </div>
             <Link href="/ai-insights"
                   className="mt-auto pt-6 font-mono text-sm w-full text-left flex items-center justify-between border-t transition-colors group"

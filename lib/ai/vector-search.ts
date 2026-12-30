@@ -88,8 +88,9 @@ export async function searchCode(
 
   // Generate query embedding
   const { model: activeModel } = getEmbeddingConfig();
-  const queryEmbedding = await generateEmbeddingAsync(query);
-  const queryVector = vectorToPgvector(queryEmbedding);
+  let queryEmbedding: Float32Array | null = null;
+  try { queryEmbedding = await generateEmbeddingAsync(query); } catch { /* keyword search remains available */ }
+  const queryVector = queryEmbedding ? vectorToPgvector(queryEmbedding) : "";
 
   // ── Vector similarity search ────────────────────────────────────────
   // Build params for vector query: [repositoryId, activeModel, ...filters, queryVector, limit]
@@ -103,7 +104,7 @@ export async function searchCode(
   const vLimitIdx = vIdx + 1;
 
   const vectorResults: Array<{ chunkId: string; score: number }> =
-    await db.$queryRawUnsafe(
+    queryEmbedding ? await db.$queryRawUnsafe(
       `SELECT c."id" as "chunkId",
               1 - (e."vector" <=> $${vQueryVectorIdx}::vector) as score
        FROM "CodeChunk" c
@@ -113,7 +114,7 @@ export async function searchCode(
        ORDER BY e."vector" <=> $${vQueryVectorIdx}::vector
        LIMIT $${vLimitIdx}`,
       ...vectorParams,
-    );
+    ) : [];
 
   // ── Full-text search ────────────────────────────────────────────────
   const tsQuery = query
