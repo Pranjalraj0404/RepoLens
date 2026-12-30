@@ -214,7 +214,7 @@ export async function ingestRepository(jobId: string, repositoryId: string): Pro
         if (symbols.length > 0) await tx.symbol.createMany({ data: symbols });
         if (dependencies.length > 0) await tx.dependency.createMany({ data: dependencies });
       }
-    });
+    }, { maxWait: 15_000, timeout: 60_000 });
 
     console.log(`[ingest] Completed: ${parsed.length} files parsed, ${unchangedCount} unchanged files skipped`);
 
