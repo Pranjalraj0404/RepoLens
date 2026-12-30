@@ -4,6 +4,8 @@ import { ApiError, apiErrorResponse, requireApiUser } from "@/lib/api";
 import { startIngestion } from "@/lib/ingestion/runner";
 import { prisma } from "@/services/db";
 
+export const maxDuration = 300;
+
 interface RouteParams {
   params: Promise<{ id: string }>;
 }
