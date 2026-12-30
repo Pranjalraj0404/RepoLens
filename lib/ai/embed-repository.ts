@@ -10,8 +10,9 @@
  */
 
 import { prisma } from "../db";
-import { chunkFile, type ChunkInput } from "./chunker";
-import { storeEmbedding } from "./vector-search";
+import { chunkFile, chunkToEmbeddingText, type ChunkInput } from "./chunker";
+import { randomUUID } from "node:crypto";
+import { generateEmbeddingsBatch, getEmbeddingConfig, vectorToPgvector } from "./embeddings";
 
 /**
  * Chunk and embed all files in a repository.
@@ -68,6 +69,9 @@ export async function embedRepository(
 
   let totalChunks = 0;
   let totalEmbeddings = 0;
+  let embeddingsAvailable = true;
+  const seen = new Set<string>();
+  const { model } = getEmbeddingConfig();
 
   // Process files in batches
   const BATCH_SIZE = 50;
@@ -113,44 +117,37 @@ export async function embedRepository(
       allChunks.push(...chunks);
     }
 
-    // Insert chunks in batch
-    if (allChunks.length > 0) {
-      // Use createMany for efficiency
-      for (const chunk of allChunks) {
-        try {
-          const created = await db.codeChunk.create({
-            data: {
-              repositoryId: chunk.repositoryId,
-              fileId: chunk.fileId,
-              path: chunk.path,
-              language: chunk.language,
-              chunkType: chunk.chunkType,
-              symbolName: chunk.symbolName,
-              content: chunk.content,
-              startLine: chunk.startLine,
-              endLine: chunk.endLine,
-              tokenCount: chunk.tokenCount,
-              hash: chunk.hash,
-            },
-          });
-
-          // Generate and store embedding
-          try {
-            await storeEmbedding(created.id, chunk.content, db);
-            totalEmbeddings++;
-          } catch {
-            // Embedding failures are non-fatal — chunk is still searchable via full-text
-          }
-
-          totalChunks++;
-        } catch (err) {
-          // Duplicate hash — skip
-          if ((err as Error).message?.includes("Unique constraint")) continue;
-          throw err;
-        }
+    // Batch both chunk and vector writes to avoid hundreds of Neon round trips.
+    const unique = allChunks.filter((chunk) => {
+      if (seen.has(chunk.hash)) return false;
+      seen.add(chunk.hash);
+      return true;
+    });
+    for (let offset = 0; offset < unique.length; offset += 50) {
+      const rows = unique.slice(offset, offset + 50).map((chunk) => ({ ...chunk, id: randomUUID() }));
+      if (!rows.length) continue;
+      const created = await db.codeChunk.createMany({ data: rows });
+      totalChunks += created.count;
+      if (!embeddingsAvailable) continue;
+      try {
+        const vectors = await generateEmbeddingsBatch(rows.map(chunkToEmbeddingText));
+        const params = rows.flatMap((row, index) => [randomUUID(), row.id, vectorToPgvector(vectors[index]), model]);
+        const values = rows.map((_, index) => {
+          const n = index * 4;
+          return `($${n + 1}, $${n + 2}, $${n + 3}::vector, $${n + 4}, NOW())`;
+        }).join(", ");
+        await db.$executeRawUnsafe(
+          `INSERT INTO "Embedding" ("id", "chunkId", "vector", "model", "createdAt") VALUES ${values}
+           ON CONFLICT ("chunkId") DO UPDATE SET "vector" = EXCLUDED."vector", "model" = EXCLUDED."model"`,
+          ...params,
+        );
+        totalEmbeddings += rows.length;
+      } catch {
+        // Stop calling a failing provider; remaining chunks support keyword retrieval.
+        embeddingsAvailable = false;
+        console.warn("[embedding] Vector creation unavailable; continuing with keyword indexing");
       }
     }
   }
-
   return { chunksCreated: totalChunks, embeddingsCreated: totalEmbeddings };
 }

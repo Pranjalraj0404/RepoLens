@@ -85,7 +85,7 @@ flowchart TB
 
     Ingestion --> Parser["TS Compiler AST / Java Parser"]
     Parser --> Chunker["Semantic Code Chunker"]
-    Chunker --> Embed["Embeddings (ngram-rp 384-d / Gemini 768-d)"]
+    Chunker --> Embed["Embeddings (ngram-rp / Gemini (384-d))"]
     Embed --> PG[("PostgreSQL 16 + pgvector")]
 
     RAG --> Search["Hybrid Search (pgvector + FTS + RRF)"]
@@ -146,7 +146,7 @@ RepoLens/
 │   │   ├── agent.ts             # Controlled 5-tool AI agent loop
 │   │   ├── chunker.ts           # Semantic code chunking + SHA-256 dedup
 │   │   ├── embed-repository.ts  # Repository embedding runner
-│   │   ├── embeddings.ts        # ngram-rp (384-d) & Gemini (768-d) embeddings with retry
+│   │   ├── embeddings.ts        # ngram-rp and opt-in Gemini embeddings (both 384-d)
 │   │   ├── rag.ts               # Streaming/non-streaming RAG pipeline + verified citations
 │   │   ├── system-prompts.ts    # Evidence-grounded system prompts + context budgeting
 │   │   └── vector-search.ts     # Hybrid pgvector + full-text retrieval with RRF
@@ -290,10 +290,10 @@ Delivery priority in `lib/email.ts`: **Resend** → **Custom SMTP** → **Gmail 
 | `OLLAMA_BASE_URL` | `http://localhost:11434` | Reachable local/remote Ollama server URL. |
 | `OLLAMA_CHAT_MODEL` | `llama3.1` | Ollama chat model name. |
 | `OLLAMA_EMBEDDING_MODEL` | `nomic-embed-text` | Ollama embedding model name. |
-| `EMBEDDING_PROVIDER` | auto | Set to `ngram-rp` or `gemini`. **Important:** see note below. |
-| `GEMINI_EMBEDDING_MODEL` | `text-embedding-004` | Gemini embedding model (768 dimensions). |
+| `EMBEDDING_PROVIDER` | `ngram-rp` | Local vectors by default; set to `gemini` explicitly to use Google embeddings. |
+| `GEMINI_EMBEDDING_MODEL` | `gemini-embedding-001` | Gemini embedding model requested at 384 dimensions. |
 
-> **Embedding dimension mismatch warning:** `prisma/schema.prisma` currently defines `Embedding.vector` as `Unsupported("vector(384)")` (matching `ngram-rp`). In `lib/ai/embeddings.ts`, if `GEMINI_API_KEY` is set and `EMBEDDING_PROVIDER` is **not** explicitly set to `ngram-rp`, the code defaults to Gemini `text-embedding-004` (768 dimensions). Set `EMBEDDING_PROVIDER="ngram-rp"` for the current schema, **or** migrate `Embedding.vector` to `vector(768)` and reindex before using Gemini embeddings.
+> **Embedding compatibility:** Both providers produce 384 dimensions to match pgvector. Keep `EMBEDDING_PROVIDER=ngram-rp` for local vectors, or explicitly opt in to Gemini and re-index the repository after switching models. When remote embedding generation fails, chunk indexing continues for keyword search.
 
 ---
 
@@ -411,9 +411,9 @@ The production image uses a 3-stage `node:22-alpine` build running Next.js stand
 
 Tracking honestly from [`PROGRESS.md`](PROGRESS.md), [`AUDIT_REPORT.md`](AUDIT_REPORT.md), and source inspection:
 
-- **In-Process Ingestion Runner** — `lib/ingestion/runner.ts` executes fire-and-forget async jobs inside the Node process. On serverless platforms (e.g., Vercel), large repositories may hit execution timeouts; moving to a durable queue/worker (Redis/BullMQ) is recommended for scale.
+- **Serverless ingestion runner** - Uses Next.js after() and a database-backed concurrency guard. Ingestion routes request up to 300 seconds; larger projects still require a durable background queue.
 - **In-Memory Rate Limiter** — `lib/rate-limit.ts` uses a process-local `Map` rather than Redis, so limits are per-instance.
-- **Embedding Schema Alignment** — Schema column is fixed to `vector(384)` (`ngram-rp`). Switching to Gemini `text-embedding-004` (`768-d`) requires a dimension migration and full re-indexing.
+- **Embedding Schema Alignment** - Both embedding providers use vector(384). Changing the provider or model requires re-indexing so query and stored vectors use the same model.
 - **Language Support** — Currently indexes TypeScript, JavaScript, and Java. Adding Python/Go/Rust AST parsing via Tree-sitter is planned.
 - **Incremental Edge Cases** — Deleting/renaming files and commit-SHA tracking during incremental updates can be tightened further (`lib/ingestion/ingest.ts`).
 - **Cross-Encoder Reranking & Zod Validation** — Hybrid RRF retrieval works without a second-stage reranker, and several API routes still use manual `typeof` request validation instead of Zod.
@@ -425,11 +425,11 @@ Tracking honestly from [`PROGRESS.md`](PROGRESS.md), [`AUDIT_REPORT.md`](AUDIT_R
 | Issue | Likely Cause & Resolution |
 | :--- | :--- |
 | `type "vector" does not exist` | Enable pgvector (`CREATE EXTENSION IF NOT EXISTS vector;`) before running embedding migrations, or use `pgvector/pgvector:pg16`. |
-| `Vector dimension mismatch` / `expected 384 dimensions` | Set `EMBEDDING_PROVIDER="ngram-rp"` in `.env`, or migrate `Embedding.vector` to `vector(768)` when using Gemini embeddings. |
+| `Vector dimension mismatch` / `expected 384 dimensions` | Use `EMBEDDING_PROVIDER=ngram-rp` or a Gemini model supporting 384-dimensional output, then re-index. |
 | `redirect_uri_mismatch` on OAuth | Confirm `AUTH_URL` and the exact provider callback URL match your environment without trailing slashes. |
 | Verification email not delivered | Check `RESEND_API_KEY` + verified sender domain in `EMAIL_FROM`, or configure `SMTP_USER` / `SMTP_PASSWORD` (without keys, dev falls back to Ethereal). |
 | GitHub sign-in buttons disabled | Both `GITHUB_CLIENT_ID` and `GITHUB_CLIENT_SECRET` (or Google equivalents) must be set in `.env`. |
-| AI chat returns error or unavailable | Check `GET /api/ai/health` (authenticated) and verify the key/URL for your selected `AI_PROVIDER`. |
+| AI chat returns error or unavailable | Check `GET /api/ai/health` (authenticated). HTTP 403 CONSUMER_SUSPENDED requires a valid key from an active Google AI project; changing models alone will not resolve it. |
 | Large repo stops mid-index on Vercel | Serverless execution timeout hit; run ingestion in a long-lived container or move to a background worker. |
 
 ---

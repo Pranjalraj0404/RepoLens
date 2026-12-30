@@ -17,6 +17,11 @@ build/
 .eslintcache
 .stylelintcache
 .prettiercache
+.swc/
+.parcel-cache/
+.vite/
+.output/
+.serverless/
 
 # Environment and credentials (keep only documented placeholder templates)
 .env
@@ -42,6 +47,9 @@ coverage/
 .vitest/
 playwright-report/
 test-results/
+.playwright/
+playwright/.cache/
+junit.xml
 
 # Logs, temporary files, OS and local editor settings
 *.log
@@ -73,6 +81,10 @@ $RECYCLE.BIN/
 .claude/
 .cursor/
 .codex/
+.history/
+.agents/
+.aws/
+.local/
 
 # Local data, database files and repository copies
 /data/
@@ -86,6 +98,17 @@ prisma/*.db*
 *.sqlite-shm
 *.dump
 *.sql.gz
+
+# Local archives, diagnostic exports, and scratch output (root only)
+/*.zip
+/*.tar.gz
+/*.7z
+/tmp/
+/temp/
+/artifacts/
+/reports/
+/screenshots/
+/logs/
 
 # Numbered duplicate files/folders created by downloaded ZIP extraction
 * ([0-9]*).*

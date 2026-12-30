@@ -24,7 +24,11 @@ export default defineConfig({
     environment: "node",
     environmentMatchGlobs: [["**/*.test.tsx", "jsdom"]],
     setupFiles: ["tests/setup.ts"],
-    include: ["tests/**/*.test.{ts,tsx}"],
+    // Integration suites modify database rows; never let them fall back to .env's
+    // development or production database when no dedicated test URL is supplied.
+    include: process.env.DATABASE_URL_TEST
+      ? ["tests/**/*.test.{ts,tsx}"]
+      : ["tests/{ai,components,lib}/**/*.test.{ts,tsx}"],
     // Integration tests hit Neon PostgreSQL which can be slow over the network
     testTimeout: 15_000,
   },

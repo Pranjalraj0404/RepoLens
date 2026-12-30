@@ -1,10 +1,50 @@
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, vi, afterEach } from "vitest";
 import {
   generateEmbedding,
   vectorToPgvector,
   pgvectorToFloat32,
   cosineSimilarity,
+  getEmbeddingConfig,
+  generateEmbeddingsBatch,
 } from "@/lib/ai/embeddings";
+
+describe("Embedding provider compatibility", () => {
+  afterEach(() => {
+    vi.unstubAllEnvs();
+    vi.unstubAllGlobals();
+  });
+
+  it("uses local 384-dimensional vectors even when a Gemini key is configured", async () => {
+    vi.stubEnv("EMBEDDING_PROVIDER", "");
+    vi.stubEnv("GEMINI_API_KEY", "mock-key");
+    expect(getEmbeddingConfig()).toMatchObject({ provider: "ngram-rp", dimensions: 384 });
+    expect((await generateEmbeddingsBatch(["export const x = 1"]))[0]).toHaveLength(384);
+  });
+
+  it("requests the database dimension and batches remote embeddings", async () => {
+    vi.stubEnv("EMBEDDING_PROVIDER", "gemini");
+    vi.stubEnv("GEMINI_API_KEY", "mock-key");
+    const fetchMock = vi.fn(async (_url: string, options: RequestInit) => {
+      const body = JSON.parse(String(options.body));
+      expect(body.requests.every((r: { outputDimensionality: number }) => r.outputDimensionality === 384)).toBe(true);
+      return new Response(JSON.stringify({ embeddings: body.requests.map(() => ({ values: Array(384).fill(0.1) })) }));
+    });
+    vi.stubGlobal("fetch", fetchMock);
+    const vectors = await generateEmbeddingsBatch(["one", "two", "three"], 2);
+    expect(vectors).toHaveLength(3);
+    expect(vectors.every((v) => v.length === 384)).toBe(true);
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+
+  it("does not repeatedly retry permanent permission failures", async () => {
+    vi.stubEnv("EMBEDDING_PROVIDER", "gemini");
+    vi.stubEnv("GEMINI_API_KEY", "mock-key");
+    const fetchMock = vi.fn(async () => new Response("", { status: 403 }));
+    vi.stubGlobal("fetch", fetchMock);
+    await expect(generateEmbeddingsBatch(["source"])).rejects.toThrow("HTTP 403");
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+});
 
 describe("Embedding Service", () => {
   describe("generateEmbedding", () => {
