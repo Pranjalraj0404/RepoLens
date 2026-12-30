@@ -15,10 +15,10 @@
  */
 
 import { createHash } from "crypto";
-import { GoogleGenerativeAI } from "@google/generative-ai";
+
 
 const DIMENSION = 384;
-const GEMINI_DIMENSION = 768;
+
 const NGRAM_SIZE = 3;
 const SEED = 42;
 
@@ -31,11 +31,11 @@ export interface EmbeddingConfig {
 export function getEmbeddingConfig(): EmbeddingConfig {
   const requested = (process.env.EMBEDDING_PROVIDER || "").toLowerCase();
   const hasGeminiKey = Boolean(process.env.GEMINI_API_KEY);
-  if (requested === "gemini" || (requested !== "ngram-rp" && hasGeminiKey)) {
+  if (requested === "gemini" && hasGeminiKey) {
     return {
       provider: "gemini",
-      model: process.env.GEMINI_EMBEDDING_MODEL || "text-embedding-004",
-      dimensions: GEMINI_DIMENSION,
+      model: process.env.GEMINI_EMBEDDING_MODEL || "gemini-embedding-001",
+      dimensions: DIMENSION,
     };
   }
   return {
@@ -153,72 +153,39 @@ export function cosineSimilarity(a: Float32Array, b: Float32Array): number {
   return denom === 0 ? 0 : dot / denom;
 }
 
-const MAX_RETRIES = 3;
-const BASE_DELAY_MS = 500;
-
-async function withRetry<T>(fn: () => Promise<T>): Promise<T> {
-  let lastError: unknown;
-  for (let attempt = 0; attempt < MAX_RETRIES; attempt++) {
-    try {
-      return await fn();
-    } catch (err) {
-      lastError = err;
-      const delay = BASE_DELAY_MS * Math.pow(2, attempt);
-      await new Promise((resolve) => setTimeout(resolve, delay));
-    }
-  }
-  throw lastError;
-}
-
-/**
- * Generate an embedding vector asynchronously using the configured provider
- * (Gemini `text-embedding-004` when `GEMINI_API_KEY` is set, otherwise `ngram-rp`).
- */
+/** Both providers produce the 384 dimensions required by the database. */
 export async function generateEmbeddingAsync(text: string): Promise<Float32Array> {
-  const config = getEmbeddingConfig();
-  if (config.provider !== "gemini" || !process.env.GEMINI_API_KEY) {
-    return generateEmbedding(text);
-  }
-
-  if (!text || text.trim().length === 0) {
-    return new Float32Array(config.dimensions);
-  }
-
-  const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY);
-  const model = genAI.getGenerativeModel({ model: config.model });
-  const result = await withRetry(() => model.embedContent(text));
-  return new Float32Array(result.embedding.values);
+  return (await generateEmbeddingsBatch([text]))[0];
 }
 
-/**
- * Batch-generate embeddings with rate-limit-friendly chunking and retries.
- */
-export async function generateEmbeddingsBatch(
-  texts: string[],
-  batchSize = 20,
-): Promise<Float32Array[]> {
+export async function generateEmbeddingsBatch(texts: string[], batchSize = 20): Promise<Float32Array[]> {
   const config = getEmbeddingConfig();
-  if (config.provider !== "gemini" || !process.env.GEMINI_API_KEY) {
-    return texts.map((t) => generateEmbedding(t));
-  }
-
-  const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY);
-  const model = genAI.getGenerativeModel({ model: config.model });
+  if (config.provider !== "gemini") return texts.map(generateEmbedding);
+  const model = config.model.replace(/^models\//, "");
+  if (!/^[a-zA-Z0-9._-]+$/.test(model)) throw new Error("Invalid embedding model");
   const results: Float32Array[] = [];
-
+  batchSize = Math.max(1, Math.min(50, Math.floor(batchSize) || 20));
   for (let i = 0; i < texts.length; i += batchSize) {
     const slice = texts.slice(i, i + batchSize);
-    const batchRes = await withRetry(() =>
-      model.batchEmbedContents({
-        requests: slice.map((t) => ({
-          content: { role: "user", parts: [{ text: t || " " }] },
-        })),
-      }),
-    );
-    for (const emb of batchRes.embeddings) {
-      results.push(new Float32Array(emb.values));
+    const request = () => fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:batchEmbedContents`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "x-goog-api-key": process.env.GEMINI_API_KEY! },
+      signal: AbortSignal.timeout(8_000),
+      body: JSON.stringify({ requests: slice.map((text) => ({
+        model: `models/${model}`, content: { parts: [{ text: text.trim() || "empty" }] }, outputDimensionality: DIMENSION,
+      })) }),
+    });
+    let response = await request();
+    if (response.status >= 500) response = await request();
+    if (!response.ok) throw new Error(`Gemini embedding request failed (HTTP ${response.status})`);
+    const payload = await response.json() as { embeddings?: Array<{ values: number[] }> };
+    if (payload.embeddings?.length !== slice.length) throw new Error("Incomplete embedding batch");
+    for (const embedding of payload.embeddings) {
+      if (embedding.values.length !== DIMENSION || !embedding.values.every(Number.isFinite)) {
+        throw new Error("Invalid embedding dimensions or values");
+      }
+      results.push(new Float32Array(embedding.values));
     }
   }
-
   return results;
 }
