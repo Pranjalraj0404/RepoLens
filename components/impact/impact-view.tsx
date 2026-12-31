@@ -1,13 +1,7 @@
 "use client";
 
 import { useState, useMemo } from "react";
-import {
-  Zap,
-  Search,
-  AlertTriangle,
-  CheckCircle,
-  ArrowRight,
-} from "lucide-react";
+import { Zap, Search, AlertTriangle, CheckCircle, ArrowRight } from "lucide-react";
 
 interface ImpactViewProps {
   repositories: Array<{ id: string; name: string; fullName: string | null }>;
@@ -37,10 +31,7 @@ interface ImpactResult {
   evidence: string[];
 }
 
-export function ImpactView({
-  symbols,
-  dependencies,
-}: ImpactViewProps) {
+export function ImpactView({ symbols, dependencies }: ImpactViewProps) {
   const [query, setQuery] = useState("");
   const [result, setResult] = useState<ImpactResult | null>(null);
   const [analyzing, setAnalyzing] = useState(false);
@@ -79,9 +70,7 @@ export function ImpactView({
 
       // Deduplicate
       const uniqueDirect = [...new Set(directDeps)];
-      const uniqueIndirect = [...new Set(indirectDeps)].filter(
-        (f) => !uniqueDirect.includes(f),
-      );
+      const uniqueIndirect = [...new Set(indirectDeps)].filter((f) => !uniqueDirect.includes(f));
 
       const affectedFiles = [...uniqueDirect, ...uniqueIndirect];
 
@@ -130,10 +119,7 @@ export function ImpactView({
   return (
     <div className="flex flex-col h-full">
       {/* Header */}
-      <div
-        className="px-6 py-4 border-b"
-        style={{ borderColor: "rgba(255,255,255,0.05)" }}
-      >
+      <div className="px-6 py-4 border-b" style={{ borderColor: "rgba(255,255,255,0.05)" }}>
         <div className="flex items-center justify-between">
           <div>
             <h1 className="text-2xl font-bold" style={{ color: "#f4f2eb" }}>
@@ -144,10 +130,16 @@ export function ImpactView({
             </p>
           </div>
           <div className="flex items-center gap-2">
-            <span className="text-xs px-2 py-1 rounded" style={{ background: "rgba(255,255,255,0.05)", color: "#8b949e" }}>
+            <span
+              className="text-xs px-2 py-1 rounded"
+              style={{ background: "rgba(255,255,255,0.05)", color: "#8b949e" }}
+            >
               {symbols.length} components
             </span>
-            <span className="text-xs px-2 py-1 rounded" style={{ background: "rgba(255,255,255,0.05)", color: "#8b949e" }}>
+            <span
+              className="text-xs px-2 py-1 rounded"
+              style={{ background: "rgba(255,255,255,0.05)", color: "#8b949e" }}
+            >
               {dependencies.length} dependencies
             </span>
           </div>
@@ -173,11 +165,18 @@ export function ImpactView({
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="Search components..."
                 className="w-full rounded-lg pl-9 pr-3 py-2 text-sm border outline-none"
-                style={{ background: "rgba(255,255,255,0.03)", borderColor: "rgba(255,255,255,0.08)", color: "#f4f2eb" }}
+                style={{
+                  background: "rgba(255,255,255,0.03)",
+                  borderColor: "rgba(255,255,255,0.08)",
+                  color: "#f4f2eb",
+                }}
               />
             </div>
 
-            <h3 className="text-xs font-semibold uppercase tracking-wider mb-3" style={{ color: "#8b949e" }}>
+            <h3
+              className="text-xs font-semibold uppercase tracking-wider mb-3"
+              style={{ color: "#8b949e" }}
+            >
               Select Component ({filteredSymbols.length})
             </h3>
 
@@ -193,7 +192,10 @@ export function ImpactView({
                     <span className="truncate font-medium" style={{ color: "#f4f2eb" }}>
                       {symbol.name}
                     </span>
-                    <span className="text-xs px-1.5 py-0.5 rounded" style={{ background: "rgba(255,255,255,0.05)" }}>
+                    <span
+                      className="text-xs px-1.5 py-0.5 rounded"
+                      style={{ background: "rgba(255,255,255,0.05)" }}
+                    >
                       {symbol.type}
                     </span>
                   </div>
@@ -210,8 +212,13 @@ export function ImpactView({
         <div className="flex-1 p-6 overflow-y-auto">
           {analyzing ? (
             <div className="flex flex-col items-center justify-center h-full">
-              <div className="animate-spin rounded-full h-8 w-8 border-b-2 mb-4" style={{ borderColor: "#ffb59e" }} />
-              <p className="text-sm" style={{ color: "#8b949e" }}>Analyzing impact...</p>
+              <div
+                className="animate-spin rounded-full h-8 w-8 border-b-2 mb-4"
+                style={{ borderColor: "#ffb59e" }}
+              />
+              <p className="text-sm" style={{ color: "#8b949e" }}>
+                Analyzing impact...
+              </p>
             </div>
           ) : result ? (
             <div className="space-y-6">
@@ -227,12 +234,24 @@ export function ImpactView({
                 </div>
                 <div
                   className="flex items-center gap-2 px-4 py-2 rounded-lg"
-                  style={{ background: `${impactColor(result.impactLevel)}15`, border: `1px solid ${impactColor(result.impactLevel)}30` }}
+                  style={{
+                    background: `${impactColor(result.impactLevel)}15`,
+                    border: `1px solid ${impactColor(result.impactLevel)}30`,
+                  }}
                 >
-                  {result.impactLevel === "high" && <AlertTriangle size={16} style={{ color: impactColor(result.impactLevel) }} />}
-                  {result.impactLevel === "medium" && <Zap size={16} style={{ color: impactColor(result.impactLevel) }} />}
-                  {result.impactLevel === "low" && <CheckCircle size={16} style={{ color: impactColor(result.impactLevel) }} />}
-                  <span className="font-semibold" style={{ color: impactColor(result.impactLevel) }}>
+                  {result.impactLevel === "high" && (
+                    <AlertTriangle size={16} style={{ color: impactColor(result.impactLevel) }} />
+                  )}
+                  {result.impactLevel === "medium" && (
+                    <Zap size={16} style={{ color: impactColor(result.impactLevel) }} />
+                  )}
+                  {result.impactLevel === "low" && (
+                    <CheckCircle size={16} style={{ color: impactColor(result.impactLevel) }} />
+                  )}
+                  <span
+                    className="font-semibold"
+                    style={{ color: impactColor(result.impactLevel) }}
+                  >
                     {result.impactLevel.toUpperCase()} IMPACT
                   </span>
                 </div>
@@ -242,30 +261,45 @@ export function ImpactView({
               <div className="grid grid-cols-3 gap-4">
                 <div
                   className="rounded-xl p-4"
-                  style={{ background: "rgba(255,255,255,0.02)", border: "1px solid rgba(255,255,255,0.05)" }}
+                  style={{
+                    background: "rgba(255,255,255,0.02)",
+                    border: "1px solid rgba(255,255,255,0.05)",
+                  }}
                 >
                   <div className="text-2xl font-bold" style={{ color: "#ffb59e" }}>
                     {result.directDeps.length}
                   </div>
-                  <div className="text-xs mt-1" style={{ color: "#8b949e" }}>Direct Dependencies</div>
+                  <div className="text-xs mt-1" style={{ color: "#8b949e" }}>
+                    Direct Dependencies
+                  </div>
                 </div>
                 <div
                   className="rounded-xl p-4"
-                  style={{ background: "rgba(255,255,255,0.02)", border: "1px solid rgba(255,255,255,0.05)" }}
+                  style={{
+                    background: "rgba(255,255,255,0.02)",
+                    border: "1px solid rgba(255,255,255,0.05)",
+                  }}
                 >
                   <div className="text-2xl font-bold" style={{ color: "#7b9eff" }}>
                     {result.indirectDeps.length}
                   </div>
-                  <div className="text-xs mt-1" style={{ color: "#8b949e" }}>Indirect Dependencies</div>
+                  <div className="text-xs mt-1" style={{ color: "#8b949e" }}>
+                    Indirect Dependencies
+                  </div>
                 </div>
                 <div
                   className="rounded-xl p-4"
-                  style={{ background: "rgba(255,255,255,0.02)", border: "1px solid rgba(255,255,255,0.05)" }}
+                  style={{
+                    background: "rgba(255,255,255,0.02)",
+                    border: "1px solid rgba(255,255,255,0.05)",
+                  }}
                 >
                   <div className="text-2xl font-bold" style={{ color: "#e06d7b" }}>
                     {result.affectedFiles.length}
                   </div>
-                  <div className="text-xs mt-1" style={{ color: "#8b949e" }}>Total Affected</div>
+                  <div className="text-xs mt-1" style={{ color: "#8b949e" }}>
+                    Total Affected
+                  </div>
                 </div>
               </div>
 
@@ -273,7 +307,10 @@ export function ImpactView({
               {result.directDeps.length > 0 && (
                 <div
                   className="rounded-xl p-4"
-                  style={{ background: "rgba(255,255,255,0.02)", border: "1px solid rgba(255,255,255,0.05)" }}
+                  style={{
+                    background: "rgba(255,255,255,0.02)",
+                    border: "1px solid rgba(255,255,255,0.05)",
+                  }}
                 >
                   <h3 className="text-sm font-medium mb-3" style={{ color: "#f4f2eb" }}>
                     Direct Dependencies
@@ -297,7 +334,10 @@ export function ImpactView({
               {result.indirectDeps.length > 0 && (
                 <div
                   className="rounded-xl p-4"
-                  style={{ background: "rgba(255,255,255,0.02)", border: "1px solid rgba(255,255,255,0.05)" }}
+                  style={{
+                    background: "rgba(255,255,255,0.02)",
+                    border: "1px solid rgba(255,255,255,0.05)",
+                  }}
                 >
                   <h3 className="text-sm font-medium mb-3" style={{ color: "#f4f2eb" }}>
                     Indirect Dependencies
@@ -320,7 +360,10 @@ export function ImpactView({
               {/* Evidence */}
               <div
                 className="rounded-xl p-4"
-                style={{ background: "rgba(123,158,255,0.05)", border: "1px solid rgba(123,158,255,0.1)" }}
+                style={{
+                  background: "rgba(123,158,255,0.05)",
+                  border: "1px solid rgba(123,158,255,0.1)",
+                }}
               >
                 <h3 className="text-sm font-medium mb-2" style={{ color: "#7b9eff" }}>
                   Evidence

@@ -59,9 +59,7 @@ export class ClaudeProvider implements AIProvider {
     return messages.map((m) => ({ role: m.role, content: m.content }));
   }
 
-  private toAnthropicTools(
-    tools?: ToolDefinition[],
-  ): Anthropic.Tool[] | undefined {
+  private toAnthropicTools(tools?: ToolDefinition[]): Anthropic.Tool[] | undefined {
     if (!tools || tools.length === 0) return undefined;
     return tools.map((t) => ({
       name: t.name,
@@ -79,9 +77,7 @@ export class ClaudeProvider implements AIProvider {
     });
 
     const text =
-      response.content[0]?.type === "text"
-        ? response.content[0].text
-        : "No response generated.";
+      response.content[0]?.type === "text" ? response.content[0].text : "No response generated.";
 
     return {
       content: text,
@@ -92,10 +88,7 @@ export class ClaudeProvider implements AIProvider {
     };
   }
 
-  async chatStream(
-    request: ChatCompletionRequest,
-    callbacks: StreamCallbacks,
-  ): Promise<void> {
+  async chatStream(request: ChatCompletionRequest, callbacks: StreamCallbacks): Promise<void> {
     const stream = this.getClient().messages.stream({
       model: request.model || this.getModel(),
       max_tokens: request.maxTokens ?? 2048,
@@ -104,10 +97,7 @@ export class ClaudeProvider implements AIProvider {
     });
 
     for await (const event of stream) {
-      if (
-        event.type === "content_block_delta" &&
-        event.delta.type === "text_delta"
-      ) {
+      if (event.type === "content_block_delta" && event.delta.type === "text_delta") {
         callbacks.onChunk(event.delta.text);
       }
     }
@@ -119,9 +109,7 @@ export class ClaudeProvider implements AIProvider {
     });
   }
 
-  async agentChat(
-    request: AgentCompletionRequest,
-  ): Promise<AgentCompletionResponse> {
+  async agentChat(request: AgentCompletionRequest): Promise<AgentCompletionResponse> {
     const response = await this.getClient().messages.create({
       model: request.model || this.getModel(),
       max_tokens: request.maxTokens ?? 2048,

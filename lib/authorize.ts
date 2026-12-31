@@ -4,7 +4,15 @@ export interface RouteAccessDecision {
   redirectTo?: string;
 }
 
-const PROTECTED_PREFIXES = ["/dashboard", "/repositories", "/settings", "/chat", "/architecture", "/impact", "/ai-insights"];
+const PROTECTED_PREFIXES = [
+  "/dashboard",
+  "/repositories",
+  "/settings",
+  "/chat",
+  "/architecture",
+  "/impact",
+  "/ai-insights",
+];
 
 /**
  * Pure route-access decision logic (extracted so it is unit-testable).

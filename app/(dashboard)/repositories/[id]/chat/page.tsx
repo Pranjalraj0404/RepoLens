@@ -16,11 +16,7 @@ export const metadata = {
   description: "Ask AI questions about your repository's code, architecture, and dependencies.",
 };
 
-export default async function ChatPage({
-  params,
-}: {
-  params: Promise<{ id: string }>;
-}) {
+export default async function ChatPage({ params }: { params: Promise<{ id: string }> }) {
   const session = await auth();
   if (!session?.user?.id) redirect("/login");
 

@@ -16,19 +16,13 @@ export async function POST(req: Request) {
 
     // Validate input
     if (!email || !password) {
-      return NextResponse.json(
-        { error: "Email and password are required." },
-        { status: 400 },
-      );
+      return NextResponse.json({ error: "Email and password are required." }, { status: 400 });
     }
 
     const normalizedEmail = email.toLowerCase().trim();
 
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail)) {
-      return NextResponse.json(
-        { error: "Please enter a valid email address." },
-        { status: 400 },
-      );
+      return NextResponse.json({ error: "Please enter a valid email address." }, { status: 400 });
     }
 
     if (password.length < 8) {
@@ -93,7 +87,8 @@ export async function POST(req: Request) {
       // (user can use Resend Verification to try again)
       return NextResponse.json({
         success: true,
-        message: "Account created. We could not send the verification email right now. Please use 'Resend Verification' from the login page.",
+        message:
+          "Account created. We could not send the verification email right now. Please use 'Resend Verification' from the login page.",
         userId: result.user.id,
         emailFailed: true,
       });
@@ -106,9 +101,6 @@ export async function POST(req: Request) {
     });
   } catch (error) {
     console.error("[Signup] Error:", error);
-    return NextResponse.json(
-      { error: "Something went wrong. Please try again." },
-      { status: 500 },
-    );
+    return NextResponse.json({ error: "Something went wrong. Please try again." }, { status: 500 });
   }
 }

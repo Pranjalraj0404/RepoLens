@@ -58,7 +58,9 @@ function isFunctionStart(line: string, language: string | null): boolean {
 
   if (language === "java") {
     // Java: public/private/protected/static ... methodName(
-    return /(?:public|private|protected|static|final|abstract|synchronized|native)\s+.*\w+\s*\(/.test(trimmed);
+    return /(?:public|private|protected|static|final|abstract|synchronized|native)\s+.*\w+\s*\(/.test(
+      trimmed,
+    );
   }
 
   // TypeScript/JavaScript:
@@ -84,7 +86,9 @@ function isClassStart(line: string, language: string | null): boolean {
   if (!trimmed) return false;
 
   if (language === "java") {
-    return /^(?:public|private|protected|abstract|final)?\s*(?:class|interface|enum)\s+\w+/.test(trimmed);
+    return /^(?:public|private|protected|abstract|final)?\s*(?:class|interface|enum)\s+\w+/.test(
+      trimmed,
+    );
   }
 
   // TypeScript/JavaScript
@@ -125,12 +129,15 @@ function findClosingBrace(lines: string[], startLine: number): number | null {
  * 2. Otherwise, fall back to brace-based splitting
  * 3. Always include a "header" chunk with imports/exports
  */
-export function chunkFile(input: ChunkInput, symbols?: Array<{
-  name: string;
-  type: string;
-  startLine: number;
-  endLine: number;
-}>): CodeChunk[] {
+export function chunkFile(
+  input: ChunkInput,
+  symbols?: Array<{
+    name: string;
+    type: string;
+    startLine: number;
+    endLine: number;
+  }>,
+): CodeChunk[] {
   const lines = input.content.split("\n");
   const chunks: CodeChunk[] = [];
   const maxChunkLines = 200; // Safety: don't create mega-chunks
@@ -287,7 +294,10 @@ function braceBasedChunking(lines: string[], input: Omit<ChunkInput, "content">)
     if (isClassStart(lines[i], input.language)) {
       const closeLine = findClosingBrace(lines, i);
       const endLine = closeLine !== null ? closeLine : Math.min(i + 200, lines.length - 1);
-      const chunkContent = lines.slice(i, endLine + 1).join("\n").trim();
+      const chunkContent = lines
+        .slice(i, endLine + 1)
+        .join("\n")
+        .trim();
 
       if (chunkContent.length > 5) {
         const nameMatch = lines[i].match(/(?:class|interface)\s+(\w+)/);
@@ -306,7 +316,10 @@ function braceBasedChunking(lines: string[], input: Omit<ChunkInput, "content">)
     } else if (isFunctionStart(lines[i], input.language)) {
       const closeLine = findClosingBrace(lines, i);
       const endLine = closeLine !== null ? closeLine : Math.min(i + 100, lines.length - 1);
-      const chunkContent = lines.slice(i, endLine + 1).join("\n").trim();
+      const chunkContent = lines
+        .slice(i, endLine + 1)
+        .join("\n")
+        .trim();
 
       if (chunkContent.length > 5) {
         const nameMatch = lines[i].match(/(?:function|const|let|var)\s+(\w+)/);

@@ -12,7 +12,10 @@ export function StitchHeaderServer() {
     <header className="w-full px-4 sm:px-8 pt-6 sm:pt-8 pb-10 sm:pb-14 z-20 relative">
       <div className="flex items-center justify-between">
         {/* Logo — links to landing page */}
-        <Link href="/" className="flex items-center gap-3 shrink-0 hover:opacity-80 transition-opacity">
+        <Link
+          href="/"
+          className="flex items-center gap-3 shrink-0 hover:opacity-80 transition-opacity"
+        >
           <Image
             src="/stitch-logo.jpg"
             alt="CodeAtlas logo"

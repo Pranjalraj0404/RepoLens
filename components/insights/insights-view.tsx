@@ -104,7 +104,10 @@ export function InsightsView({
       <div className="flex flex-col h-full items-center justify-center p-8">
         <div
           className="max-w-md text-center rounded-2xl p-8"
-          style={{ background: "rgba(255,255,255,0.02)", border: "1px solid rgba(255,255,255,0.05)" }}
+          style={{
+            background: "rgba(255,255,255,0.02)",
+            border: "1px solid rgba(255,255,255,0.05)",
+          }}
         >
           <Brain size={48} style={{ color: "#8b949e" }} className="mx-auto mb-4" />
           <h2 className="text-xl font-semibold mb-2" style={{ color: "#f4f2eb" }}>
@@ -145,7 +148,10 @@ export function InsightsView({
       {repo && (
         <div
           className="rounded-xl p-6"
-          style={{ background: "rgba(255,181,158,0.04)", border: "1px solid rgba(255,181,158,0.1)" }}
+          style={{
+            background: "rgba(255,181,158,0.04)",
+            border: "1px solid rgba(255,181,158,0.1)",
+          }}
         >
           <h2 className="text-lg font-semibold mb-3" style={{ color: "#f4f2eb" }}>
             About {repo.name}
@@ -159,19 +165,25 @@ export function InsightsView({
             {repo.language && (
               <div>
                 <span style={{ color: "#8b949e" }}>Primary Language</span>
-                <p className="font-medium mt-0.5" style={{ color: "#f4f2eb" }}>{repo.language}</p>
+                <p className="font-medium mt-0.5" style={{ color: "#f4f2eb" }}>
+                  {repo.language}
+                </p>
               </div>
             )}
             {frameworks.length > 0 && (
               <div>
                 <span style={{ color: "#8b949e" }}>Technologies</span>
-                <p className="font-medium mt-0.5" style={{ color: "#f4f2eb" }}>{frameworks.join(", ")}</p>
+                <p className="font-medium mt-0.5" style={{ color: "#f4f2eb" }}>
+                  {frameworks.join(", ")}
+                </p>
               </div>
             )}
             {appAreas.length > 0 && (
               <div>
                 <span style={{ color: "#8b949e" }}>Application Areas</span>
-                <p className="font-medium mt-0.5" style={{ color: "#f4f2eb" }}>{appAreas.join(", ")}</p>
+                <p className="font-medium mt-0.5" style={{ color: "#f4f2eb" }}>
+                  {appAreas.join(", ")}
+                </p>
               </div>
             )}
             <div>
@@ -186,21 +198,61 @@ export function InsightsView({
 
       {/* Summary stats */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-        <div className="rounded-xl p-4" style={{ background: "rgba(255,181,158,0.08)", border: "1px solid rgba(255,181,158,0.15)" }}>
-          <div className="text-2xl font-bold" style={{ color: "#ffb59e" }}>{repositories.length}</div>
-          <div className="text-xs mt-1" style={{ color: "#a3a19c" }}>Repositories</div>
+        <div
+          className="rounded-xl p-4"
+          style={{
+            background: "rgba(255,181,158,0.08)",
+            border: "1px solid rgba(255,181,158,0.15)",
+          }}
+        >
+          <div className="text-2xl font-bold" style={{ color: "#ffb59e" }}>
+            {repositories.length}
+          </div>
+          <div className="text-xs mt-1" style={{ color: "#a3a19c" }}>
+            Repositories
+          </div>
         </div>
-        <div className="rounded-xl p-4" style={{ background: "rgba(255,214,165,0.08)", border: "1px solid rgba(255,214,165,0.15)" }}>
-          <div className="text-2xl font-bold" style={{ color: "#ffd6a5" }}>{totalFiles.toLocaleString()}</div>
-          <div className="text-xs mt-1" style={{ color: "#a3a19c" }}>Files</div>
+        <div
+          className="rounded-xl p-4"
+          style={{
+            background: "rgba(255,214,165,0.08)",
+            border: "1px solid rgba(255,214,165,0.15)",
+          }}
+        >
+          <div className="text-2xl font-bold" style={{ color: "#ffd6a5" }}>
+            {totalFiles.toLocaleString()}
+          </div>
+          <div className="text-xs mt-1" style={{ color: "#a3a19c" }}>
+            Files
+          </div>
         </div>
-        <div className="rounded-xl p-4" style={{ background: "rgba(109,213,160,0.08)", border: "1px solid rgba(109,213,160,0.15)" }}>
-          <div className="text-2xl font-bold" style={{ color: "#6dd5a0" }}>{totalSymbols.toLocaleString()}</div>
-          <div className="text-xs mt-1" style={{ color: "#a3a19c" }}>Symbols</div>
+        <div
+          className="rounded-xl p-4"
+          style={{
+            background: "rgba(109,213,160,0.08)",
+            border: "1px solid rgba(109,213,160,0.15)",
+          }}
+        >
+          <div className="text-2xl font-bold" style={{ color: "#6dd5a0" }}>
+            {totalSymbols.toLocaleString()}
+          </div>
+          <div className="text-xs mt-1" style={{ color: "#a3a19c" }}>
+            Symbols
+          </div>
         </div>
-        <div className="rounded-xl p-4" style={{ background: "rgba(224,109,123,0.08)", border: "1px solid rgba(224,109,123,0.15)" }}>
-          <div className="text-2xl font-bold" style={{ color: "#e06d7b" }}>{totalDeps.toLocaleString()}</div>
-          <div className="text-xs mt-1" style={{ color: "#a3a19c" }}>Dependencies</div>
+        <div
+          className="rounded-xl p-4"
+          style={{
+            background: "rgba(224,109,123,0.08)",
+            border: "1px solid rgba(224,109,123,0.15)",
+          }}
+        >
+          <div className="text-2xl font-bold" style={{ color: "#e06d7b" }}>
+            {totalDeps.toLocaleString()}
+          </div>
+          <div className="text-xs mt-1" style={{ color: "#a3a19c" }}>
+            Dependencies
+          </div>
         </div>
       </div>
 
@@ -214,7 +266,11 @@ export function InsightsView({
                 className="flex items-start gap-2 text-sm p-2 rounded-lg"
                 style={{ background: "rgba(255,255,255,0.02)" }}
               >
-                <Lightbulb size={14} className="mt-0.5 flex-shrink-0" style={{ color: "#ffd6a5" }} />
+                <Lightbulb
+                  size={14}
+                  className="mt-0.5 flex-shrink-0"
+                  style={{ color: "#ffd6a5" }}
+                />
                 <span style={{ color: "#a3a19c" }}>{signal}</span>
               </div>
             ))}
@@ -248,7 +304,10 @@ export function InsightsView({
                 <span className="truncate" style={{ color: "#a3a19c" }}>
                   {hotspot.path.split("/").pop()}
                 </span>
-                <span className="text-xs px-1.5 py-0.5 rounded" style={{ background: "rgba(255,181,158,0.1)", color: "#ffb59e" }}>
+                <span
+                  className="text-xs px-1.5 py-0.5 rounded"
+                  style={{ background: "rgba(255,181,158,0.1)", color: "#ffb59e" }}
+                >
                   {hotspot.dependencyCount} deps
                 </span>
               </div>
@@ -265,7 +324,10 @@ export function InsightsView({
                   <span className="truncate" style={{ color: "#a3a19c" }}>
                     {hotspot.path.split("/").pop()}
                   </span>
-                  <span className="text-xs px-1.5 py-0.5 rounded" style={{ background: "rgba(109,213,160,0.1)", color: "#6dd5a0" }}>
+                  <span
+                    className="text-xs px-1.5 py-0.5 rounded"
+                    style={{ background: "rgba(109,213,160,0.1)", color: "#6dd5a0" }}
+                  >
                     {hotspot.dependentCount} imports
                   </span>
                 </div>
@@ -287,7 +349,10 @@ export function InsightsView({
                       {lang.count} files ({percentage.toFixed(0)}%)
                     </span>
                   </div>
-                  <div className="h-1.5 rounded-full" style={{ background: "rgba(255,255,255,0.05)" }}>
+                  <div
+                    className="h-1.5 rounded-full"
+                    style={{ background: "rgba(255,255,255,0.05)" }}
+                  >
                     <div
                       className="h-full rounded-full"
                       style={{ width: `${percentage}%`, background: "#ffb59e" }}
@@ -312,7 +377,10 @@ export function InsightsView({
                       {st.count} ({percentage.toFixed(0)}%)
                     </span>
                   </div>
-                  <div className="h-1.5 rounded-full" style={{ background: "rgba(255,255,255,0.05)" }}>
+                  <div
+                    className="h-1.5 rounded-full"
+                    style={{ background: "rgba(255,255,255,0.05)" }}
+                  >
                     <div
                       className="h-full rounded-full"
                       style={{ width: `${percentage}%`, background: "#ffd6a5" }}

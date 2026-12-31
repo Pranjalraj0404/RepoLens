@@ -12,10 +12,7 @@ import { answerQuestionStream } from "@/lib/ai/rag";
 import { estimateTokens } from "@/lib/ai/system-prompts";
 import { rateLimit } from "@/lib/rate-limit";
 
-export async function POST(
-  request: NextRequest,
-  { params }: { params: Promise<{ id: string }> },
-) {
+export async function POST(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
     // 1. Authenticate
     const session = await auth();
@@ -60,7 +57,10 @@ export async function POST(
     }
 
     if (message.length > 10000) {
-      return NextResponse.json({ error: "Message too long (max 10,000 characters)" }, { status: 400 });
+      return NextResponse.json(
+        { error: "Message too long (max 10,000 characters)" },
+        { status: 400 },
+      );
     }
 
     // 4. Get or create conversation
@@ -163,8 +163,7 @@ export async function POST(
           },
         );
       } catch (error) {
-        const errorMessage =
-          error instanceof Error ? error.message : "Unknown error";
+        const errorMessage = error instanceof Error ? error.message : "Unknown error";
         await writeEvent("error", errorMessage);
         await writer.close();
       }
@@ -180,10 +179,7 @@ export async function POST(
     });
   } catch (error) {
     console.error("[chat] Error:", error instanceof Error ? error.message : "unknown");
-    return NextResponse.json(
-      { error: "Internal server error" },
-      { status: 500 },
-    );
+    return NextResponse.json({ error: "Internal server error" }, { status: 500 });
   }
 }
 
@@ -192,10 +188,7 @@ export async function POST(
  *
  * List conversations for a repository.
  */
-export async function GET(
-  request: NextRequest,
-  { params }: { params: Promise<{ id: string }> },
-) {
+export async function GET(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
     const session = await auth();
     if (!session?.user?.id) {
@@ -238,9 +231,6 @@ export async function GET(
     });
   } catch (error) {
     console.error("[chat] List error:", error instanceof Error ? error.message : "unknown");
-    return NextResponse.json(
-      { error: "Internal server error" },
-      { status: 500 },
-    );
+    return NextResponse.json({ error: "Internal server error" }, { status: 500 });
   }
 }

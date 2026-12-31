@@ -20,7 +20,7 @@ const securityHeaders = [
       "img-src 'self' data: https://avatars.githubusercontent.com https://lh3.googleusercontent.com",
       "connect-src 'self' https://api.github.com https://generativelanguage.googleapis.com",
       "frame-ancestors 'none'",
-    ].join('; '),
+    ].join("; "),
   },
 ];
 
@@ -30,7 +30,7 @@ const nextConfig: NextConfig = {
   async headers() {
     return [
       {
-        source: '/(.*)',
+        source: "/(.*)",
         headers: securityHeaders,
       },
     ];

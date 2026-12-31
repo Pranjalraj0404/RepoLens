@@ -6,6 +6,7 @@ import {
   cosineSimilarity,
   getEmbeddingConfig,
   generateEmbeddingsBatch,
+  createEmbeddingSession,
 } from "@/lib/ai/embeddings";
 
 describe("Embedding provider compatibility", () => {
@@ -26,8 +27,14 @@ describe("Embedding provider compatibility", () => {
     vi.stubEnv("GEMINI_API_KEY", "mock-key");
     const fetchMock = vi.fn(async (_url: string, options: RequestInit) => {
       const body = JSON.parse(String(options.body));
-      expect(body.requests.every((r: { outputDimensionality: number }) => r.outputDimensionality === 384)).toBe(true);
-      return new Response(JSON.stringify({ embeddings: body.requests.map(() => ({ values: Array(384).fill(0.1) })) }));
+      expect(
+        body.requests.every(
+          (r: { outputDimensionality: number }) => r.outputDimensionality === 384,
+        ),
+      ).toBe(true);
+      return new Response(
+        JSON.stringify({ embeddings: body.requests.map(() => ({ values: Array(384).fill(0.1) })) }),
+      );
     });
     vi.stubGlobal("fetch", fetchMock);
     const vectors = await generateEmbeddingsBatch(["one", "two", "three"], 2);
@@ -43,6 +50,40 @@ describe("Embedding provider compatibility", () => {
     vi.stubGlobal("fetch", fetchMock);
     await expect(generateEmbeddingsBatch(["source"])).rejects.toThrow("HTTP 403");
     expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
+  it("generates correctly labeled local vectors after a suspended Gemini project rejects requests", async () => {
+    vi.stubEnv("EMBEDDING_PROVIDER", "gemini");
+    vi.stubEnv("GEMINI_API_KEY", "mock-key");
+    const fetchMock = vi.fn(async () => new Response("CONSUMER_SUSPENDED", { status: 403 }));
+    vi.stubGlobal("fetch", fetchMock);
+    const embed = createEmbeddingSession();
+    const first = await embed(["source code", "authentication"]);
+    const second = await embed(["another batch"]);
+    expect(first.model).toBe("ngram-rp");
+    expect(second.model).toBe("ngram-rp");
+    expect(first.vectors).toEqual([
+      generateEmbedding("source code"),
+      generateEmbedding("authentication"),
+    ]);
+    expect(second.vectors[0]).toHaveLength(384);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
+  it("retains the configured Gemini model label when the remote operation succeeds", async () => {
+    vi.stubEnv("EMBEDDING_PROVIDER", "gemini");
+    vi.stubEnv("GEMINI_API_KEY", "mock-key");
+    vi.stubEnv("GEMINI_EMBEDDING_MODEL", "gemini-embedding-001");
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(
+        async () =>
+          new Response(JSON.stringify({ embeddings: [{ values: Array(384).fill(0.1) }] })),
+      ),
+    );
+    const result = await createEmbeddingSession()(["source code"]);
+    expect(result.model).toBe("gemini-embedding-001");
+    expect(result.vectors[0]).toHaveLength(384);
   });
 });
 
@@ -88,8 +129,12 @@ describe("Embedding Service", () => {
     });
 
     it("produces similar vectors for similar inputs", () => {
-      const a = generateEmbedding("function authenticateUser(token: string) { return verify(token); }");
-      const b = generateEmbedding("function authenticateUser(token: string) { return validate(token); }");
+      const a = generateEmbedding(
+        "function authenticateUser(token: string) { return verify(token); }",
+      );
+      const b = generateEmbedding(
+        "function authenticateUser(token: string) { return validate(token); }",
+      );
       const sim = cosineSimilarity(a, b);
       // Very similar code — should have reasonable similarity
       expect(sim).toBeGreaterThan(0.5);

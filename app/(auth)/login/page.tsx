@@ -27,7 +27,10 @@ export default async function LoginPage({
   const verified = params.verified === "true";
 
   return (
-    <div className="flex min-h-screen bg-[#0a0a0a] text-zinc-100" style={{ fontFamily: 'var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif' }}>
+    <div
+      className="flex min-h-screen bg-[#0a0a0a] text-zinc-100"
+      style={{ fontFamily: "var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif" }}
+    >
       {/* ── Left panel (hidden on mobile) ──────────────────────────── */}
       <section className="hidden lg:flex lg:w-[45%] relative overflow-hidden items-center justify-center border-r border-zinc-800 bg-[#0a0a0a]">
         {/* Ambient glows */}
@@ -64,7 +67,10 @@ export default async function LoginPage({
         <div className="relative z-10 w-full h-full p-12 flex flex-col justify-between">
           {/* Top: brand label */}
           <div className="flex items-center gap-4">
-            <Link href="/" className="uppercase tracking-widest text-xs font-bold text-zinc-400 hover:text-zinc-200 transition-colors">
+            <Link
+              href="/"
+              className="uppercase tracking-widest text-xs font-bold text-zinc-400 hover:text-zinc-200 transition-colors"
+            >
               CODEATLAS
             </Link>
           </div>
@@ -82,8 +88,8 @@ export default async function LoginPage({
           {/* Bottom: testimonial */}
           <div className="bg-white/5 backdrop-blur-md border border-white/10 p-6 rounded-2xl max-w-xs">
             <p className="text-zinc-300 text-sm italic">
-              &quot;The most intuitive atlas for mapping modern microservices
-              I&apos;ve ever used.&quot;
+              &quot;The most intuitive atlas for mapping modern microservices I&apos;ve ever
+              used.&quot;
             </p>
             <div className="flex gap-1 mt-4">
               <div className="h-1 w-8 bg-[#ff4d00]" />
@@ -111,7 +117,12 @@ export default async function LoginPage({
 
       {/* ── Right panel (form) ─────────────────────────────────────── */}
       <section className="w-full lg:w-[55%] flex flex-col justify-center items-center px-6 md:px-12 py-12 bg-[#0a0a0a]">
-        <AuthForm error={error} verified={verified} githubEnabled={Boolean(process.env.GITHUB_CLIENT_ID && process.env.GITHUB_CLIENT_SECRET)} googleEnabled={Boolean(process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET)} />
+        <AuthForm
+          error={error}
+          verified={verified}
+          githubEnabled={Boolean(process.env.GITHUB_CLIENT_ID && process.env.GITHUB_CLIENT_SECRET)}
+          googleEnabled={Boolean(process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET)}
+        />
       </section>
 
       {/* Scanline keyframes */}

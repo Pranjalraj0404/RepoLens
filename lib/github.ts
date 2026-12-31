@@ -46,9 +46,7 @@ export async function getGitHubTokenForUser(userId: string): Promise<GitHubToken
   const scopes = scope.split(/[\s,]+/).filter(Boolean);
   const hasRepoScope = scopes.includes("repo");
 
-  console.log(
-    `[GitHub Token] parsedScopes=[${scopes.join(",")}] hasRepoScope=${hasRepoScope}`,
-  );
+  console.log(`[GitHub Token] parsedScopes=[${scopes.join(",")}] hasRepoScope=${hasRepoScope}`);
 
   return { token: decryptedToken, hasRepoScope };
 }

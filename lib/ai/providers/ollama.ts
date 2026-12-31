@@ -59,7 +59,10 @@ export class OllamaProvider implements AIProvider {
       if (!res.ok) return false;
       const data = (await res.json()) as { models?: Array<{ name: string }> };
       const modelName = model ?? this.chatModel;
-      return data.models?.some((m) => m.name === modelName || m.name.startsWith(modelName + ":")) ?? false;
+      return (
+        data.models?.some((m) => m.name === modelName || m.name.startsWith(modelName + ":")) ??
+        false
+      );
     } catch {
       return false;
     }
@@ -111,10 +114,7 @@ export class OllamaProvider implements AIProvider {
     };
   }
 
-  async chatStream(
-    request: ChatCompletionRequest,
-    callbacks: StreamCallbacks,
-  ): Promise<void> {
+  async chatStream(request: ChatCompletionRequest, callbacks: StreamCallbacks): Promise<void> {
     const model = request.model || this.chatModel;
 
     const messages: Array<{ role: string; content: string }> = [];
@@ -191,9 +191,7 @@ export class OllamaProvider implements AIProvider {
     }
   }
 
-  async agentChat(
-    request: AgentCompletionRequest,
-  ): Promise<AgentCompletionResponse> {
+  async agentChat(request: AgentCompletionRequest): Promise<AgentCompletionResponse> {
     // Ollama supports tool calling in newer models (llama3.1+)
     const model = request.model || this.chatModel;
 

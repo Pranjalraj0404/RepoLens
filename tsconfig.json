@@ -19,5 +19,11 @@
     }
   },
   "include": ["next-env.d.ts", "**/*.ts", "**/*.tsx", ".next/types/**/*.ts"],
-  "exclude": ["node_modules", "app/**/page (*).tsx", "app/**/layout (*).tsx", "app/**/loading (*).tsx"]
+  "exclude": [
+    "node_modules",
+    ".pnpm-store",
+    "app/**/page (*).tsx",
+    "app/**/layout (*).tsx",
+    "app/**/loading (*).tsx"
+  ]
 }

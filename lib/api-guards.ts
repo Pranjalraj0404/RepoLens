@@ -37,10 +37,10 @@ export async function apiGuard(
     user = await requireApiUser();
   } catch (error) {
     if (error instanceof ApiError) {
-      return new Response(
-        JSON.stringify({ error: { code: error.code, message: error.message } }),
-        { status: error.status, headers: { "Content-Type": "application/json" } },
-      );
+      return new Response(JSON.stringify({ error: { code: error.code, message: error.message } }), {
+        status: error.status,
+        headers: { "Content-Type": "application/json" },
+      });
     }
     return new Response(
       JSON.stringify({ error: { code: "UNAUTHENTICATED", message: "You must be signed in." } }),

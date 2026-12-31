@@ -13,6 +13,7 @@ const eslintConfig = [
     ignores: [
       ".next/**",
       "node_modules/**",
+      ".pnpm-store/**",
       "coverage/**",
       "next-env.d.ts",
       "prisma/migrations/**",

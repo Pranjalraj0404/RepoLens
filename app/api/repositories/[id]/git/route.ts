@@ -40,10 +40,7 @@ interface GitCommitDetail {
   files: GitFileChange[];
 }
 
-export async function GET(
-  request: NextRequest,
-  { params }: { params: Promise<{ id: string }> },
-) {
+export async function GET(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
     const session = await auth();
     if (!session?.user?.id) {
@@ -99,7 +96,7 @@ export async function GET(
         throw new GitHubApiError("Failed to fetch commit", commitRes.status);
       }
 
-      const commit = await commitRes.json() as Record<string, unknown>;
+      const commit = (await commitRes.json()) as Record<string, unknown>;
       const commitData = commit as {
         sha: string;
         commit: { message: string; author: { name: string; date: string } };
@@ -143,7 +140,7 @@ export async function GET(
       throw new GitHubApiError("Failed to fetch commits", commitsRes.status);
     }
 
-    const commitsRaw = await commitsRes.json() as Array<{
+    const commitsRaw = (await commitsRes.json()) as Array<{
       sha: string;
       commit: { message: string; author: { name: string; date: string } };
       html_url: string;
@@ -166,8 +163,7 @@ export async function GET(
     });
   } catch (error) {
     console.error("[git] Error:", error instanceof Error ? error.message : "unknown");
-    const message =
-      error instanceof GitHubApiError ? error.message : "Internal server error";
+    const message = error instanceof GitHubApiError ? error.message : "Internal server error";
     const status = error instanceof GitHubApiError ? error.status : 500;
     return NextResponse.json({ error: message }, { status });
   }

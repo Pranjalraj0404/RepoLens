@@ -238,14 +238,18 @@ export function ChatView({ repositories, user }: ChatViewProps) {
       <div className="flex flex-col h-full items-center justify-center p-8">
         <div
           className="max-w-md text-center rounded-2xl p-8"
-          style={{ background: "rgba(255,255,255,0.02)", border: "1px solid rgba(255,255,255,0.05)" }}
+          style={{
+            background: "rgba(255,255,255,0.02)",
+            border: "1px solid rgba(255,255,255,0.05)",
+          }}
         >
           <MessageSquare size={48} style={{ color: "#8b949e" }} className="mx-auto mb-4" />
           <h2 className="text-xl font-semibold mb-2" style={{ color: "#f4f2eb" }}>
             No indexed repositories
           </h2>
           <p className="text-sm mb-6" style={{ color: "#8b949e" }}>
-            Connect a GitHub repository and wait for indexing to complete to start chatting with your codebase.
+            Connect a GitHub repository and wait for indexing to complete to start chatting with
+            your codebase.
           </p>
           <Link
             href="/repositories"
@@ -265,7 +269,11 @@ export function ChatView({ repositories, user }: ChatViewProps) {
       {/* Header */}
       <div
         className="flex items-center justify-between px-4 py-3 border-b"
-        style={{ borderColor: "rgba(255,255,255,0.05)", background: "rgba(12,14,18,0.8)", backdropFilter: "blur(12px)" }}
+        style={{
+          borderColor: "rgba(255,255,255,0.05)",
+          background: "rgba(12,14,18,0.8)",
+          backdropFilter: "blur(12px)",
+        }}
       >
         <div className="flex items-center gap-2 sm:gap-3 min-w-0">
           <div className="relative min-w-0">
@@ -331,8 +339,8 @@ export function ChatView({ repositories, user }: ChatViewProps) {
           )}
         </div>
       </div>
-
-      {/* Messages */}        <div className="flex-1 overflow-y-auto p-3 sm:p-4 space-y-4">
+      {/* Messages */}{" "}
+      <div className="flex-1 overflow-y-auto p-3 sm:p-4 space-y-4">
         {messages.length === 0 && !isLoading && (
           <div className="flex flex-col items-center justify-center h-full text-center">
             <Bot size={48} style={{ color: "#8b949e" }} className="mb-4" />
@@ -340,7 +348,8 @@ export function ChatView({ repositories, user }: ChatViewProps) {
               Ask about {selectedRepo?.name ?? "your codebase"}
             </h3>
             <p className="text-sm max-w-md" style={{ color: "#8b949e" }}>
-              Ask questions about your code, architecture, dependencies, or git history. CodeAtlas will search your repository and provide evidence-backed answers.
+              Ask questions about your code, architecture, dependencies, or git history. CodeAtlas
+              will search your repository and provide evidence-backed answers.
             </p>
             <div className="flex flex-wrap gap-2 mt-4 sm:mt-6 justify-center px-2">
               {[
@@ -353,7 +362,11 @@ export function ChatView({ repositories, user }: ChatViewProps) {
                   key={q}
                   onClick={() => setInput(q)}
                   className="px-3 py-1.5 rounded-lg text-xs transition-colors"
-                  style={{ background: "rgba(255,255,255,0.05)", color: "#a3a19c", border: "1px solid rgba(255,255,255,0.08)" }}
+                  style={{
+                    background: "rgba(255,255,255,0.05)",
+                    color: "#a3a19c",
+                    border: "1px solid rgba(255,255,255,0.08)",
+                  }}
                 >
                   {q}
                 </button>
@@ -379,7 +392,8 @@ export function ChatView({ repositories, user }: ChatViewProps) {
             <div
               className={`max-w-[85%] sm:max-w-[70%] rounded-xl px-3 sm:px-4 py-3 ${msg.role === "user" ? "rounded-br-sm" : "rounded-bl-sm"}`}
               style={{
-                background: msg.role === "user" ? "rgba(255,181,158,0.12)" : "rgba(255,255,255,0.03)",
+                background:
+                  msg.role === "user" ? "rgba(255,181,158,0.12)" : "rgba(255,255,255,0.03)",
                 border: `1px solid ${msg.role === "user" ? "rgba(255,181,158,0.15)" : "rgba(255,255,255,0.05)"}`,
               }}
             >
@@ -388,7 +402,10 @@ export function ChatView({ repositories, user }: ChatViewProps) {
               </div>
 
               {msg.evidence && msg.evidence.length > 0 && (
-                <div className="mt-3 pt-3 border-t" style={{ borderColor: "rgba(255,255,255,0.05)" }}>
+                <div
+                  className="mt-3 pt-3 border-t"
+                  style={{ borderColor: "rgba(255,255,255,0.05)" }}
+                >
                   <div className="text-xs font-medium mb-1" style={{ color: "#8b949e" }}>
                     Found evidence in:
                   </div>
@@ -397,9 +414,7 @@ export function ChatView({ repositories, user }: ChatViewProps) {
                       <div key={i} className="flex items-center gap-2 text-xs">
                         <FileCode size={12} style={{ color: "#ffb59e" }} />
                         <span style={{ color: "#ffb59e" }}>{e.file}</span>
-                        {e.lines && (
-                          <span style={{ color: "#8b949e" }}>{e.lines}</span>
-                        )}
+                        {e.lines && <span style={{ color: "#8b949e" }}>{e.lines}</span>}
                       </div>
                     ))}
                   </div>
@@ -445,7 +460,10 @@ export function ChatView({ repositories, user }: ChatViewProps) {
             </div>
             <div
               className="rounded-xl px-4 py-3 rounded-bl-sm"
-              style={{ background: "rgba(255,255,255,0.03)", border: "1px solid rgba(255,255,255,0.05)" }}
+              style={{
+                background: "rgba(255,255,255,0.03)",
+                border: "1px solid rgba(255,255,255,0.05)",
+              }}
             >
               <div className="flex items-center gap-2 text-sm" style={{ color: "#8b949e" }}>
                 <Loader2 size={14} className="animate-spin" />
@@ -457,26 +475,25 @@ export function ChatView({ repositories, user }: ChatViewProps) {
 
         <div ref={messagesEndRef} />
       </div>
-
       {/* Error */}
       {error && (
         <div className="px-4 pb-2">
           <div
             className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm"
-            style={{ background: "rgba(224,109,123,0.08)", color: "#e06d7b", border: "1px solid rgba(224,109,123,0.15)" }}
+            style={{
+              background: "rgba(224,109,123,0.08)",
+              color: "#e06d7b",
+              border: "1px solid rgba(224,109,123,0.15)",
+            }}
           >
             <AlertCircle size={14} />
             {error}
-            <button
-              onClick={() => setError(null)}
-              className="ml-auto p-1 hover:opacity-70"
-            >
+            <button onClick={() => setError(null)} className="ml-auto p-1 hover:opacity-70">
               <RotateCcw size={12} />
             </button>
           </div>
         </div>
       )}
-
       {/* Input */}
       <div className="p-3 sm:p-4 border-t" style={{ borderColor: "rgba(255,255,255,0.05)" }}>
         <div
@@ -488,7 +505,9 @@ export function ChatView({ repositories, user }: ChatViewProps) {
             value={input}
             onChange={(e) => setInput(e.target.value)}
             onKeyDown={handleKeyDown}
-            placeholder={selectedRepo ? `Ask about ${selectedRepo.name}...` : "Select a repository first..."}
+            placeholder={
+              selectedRepo ? `Ask about ${selectedRepo.name}...` : "Select a repository first..."
+            }
             disabled={!selectedRepo || isLoading}
             rows={1}
             className="flex-1 bg-transparent border-none outline-none resize-none text-sm py-2 px-2 min-h-[36px] max-h-[120px]"
@@ -500,11 +519,7 @@ export function ChatView({ repositories, user }: ChatViewProps) {
             className="flex-shrink-0 w-9 h-9 rounded-lg flex items-center justify-center transition-all disabled:opacity-30"
             style={{ background: "#ffb59e", color: "#0f111a" }}
           >
-            {isLoading ? (
-              <Loader2 size={16} className="animate-spin" />
-            ) : (
-              <Send size={16} />
-            )}
+            {isLoading ? <Loader2 size={16} className="animate-spin" /> : <Send size={16} />}
           </button>
         </div>
         <div className="flex items-center justify-between mt-2 px-1 sm:px-2">

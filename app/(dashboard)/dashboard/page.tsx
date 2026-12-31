@@ -1,6 +1,10 @@
 import { DashboardView } from "@/components/dashboard/dashboard-view";
 import { safeSession } from "@/lib/session";
-import { repositoryInclude, toRepositorySummary, type RepositoryWithStats } from "@/lib/repositories";
+import {
+  repositoryInclude,
+  toRepositorySummary,
+  type RepositoryWithStats,
+} from "@/lib/repositories";
 import { prisma } from "@/services/db";
 
 export const dynamic = "force-dynamic";

@@ -65,10 +65,7 @@ describe("RAG response contract", () => {
 
 describe("hallucination prevention", () => {
   it("should not claim knowledge of files not in evidence", () => {
-    const evidence = [
-      { filePath: "services/auth.ts" },
-      { filePath: "lib/session.ts" },
-    ];
+    const evidence = [{ filePath: "services/auth.ts" }, { filePath: "lib/session.ts" }];
     const evidencePaths = new Set(evidence.map((e) => e.filePath));
 
     // An answer that references a file NOT in evidence would be hallucinating

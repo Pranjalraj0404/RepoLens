@@ -104,10 +104,7 @@ export interface AIProvider {
   chat(request: ChatCompletionRequest): Promise<ChatCompletionResponse>;
 
   /** Streaming chat completion */
-  chatStream(
-    request: ChatCompletionRequest,
-    callbacks: StreamCallbacks,
-  ): Promise<void>;
+  chatStream(request: ChatCompletionRequest, callbacks: StreamCallbacks): Promise<void>;
 
   /** Agent-style completion with tool use (non-streaming) */
   agentChat(request: AgentCompletionRequest): Promise<AgentCompletionResponse>;

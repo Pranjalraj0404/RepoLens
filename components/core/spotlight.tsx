@@ -7,7 +7,10 @@ interface SpotlightProps {
   size?: number;
 }
 
-export function Spotlight({ className = "from-blue-600 via-blue-500 to-blue-400", size = 100 }: SpotlightProps) {
+export function Spotlight({
+  className = "from-blue-600 via-blue-500 to-blue-400",
+  size = 100,
+}: SpotlightProps) {
   const ref = useRef<HTMLDivElement>(null);
   const [position, setPosition] = useState({ x: 0, y: 0 });
   const [visible, setVisible] = useState(false);

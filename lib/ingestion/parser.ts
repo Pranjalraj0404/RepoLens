@@ -306,16 +306,8 @@ function parseJava(content: string): Omit<ParseResult, "language"> {
  * compiler AST. Extracts functions, classes, methods, interfaces, types,
  * imports, and exports with exact 1-based line ranges.
  */
-function parseWithTsAst(
-  filePath: string,
-  content: string,
-): Omit<ParseResult, "language"> {
-  const sourceFile = ts.createSourceFile(
-    filePath,
-    content,
-    ts.ScriptTarget.Latest,
-    true,
-  );
+function parseWithTsAst(filePath: string, content: string): Omit<ParseResult, "language"> {
+  const sourceFile = ts.createSourceFile(filePath, content, ts.ScriptTarget.Latest, true);
   const symbols: ParsedSymbol[] = [];
   const imports: ParsedImport[] = [];
 

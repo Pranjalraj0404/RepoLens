@@ -1,7 +1,15 @@
 import { describe, expect, it } from "vitest";
 
 // Pure route access logic (same as lib/authorize.ts but inlined for test isolation)
-const PROTECTED_PREFIXES = ["/dashboard", "/repositories", "/settings", "/chat", "/architecture", "/impact", "/ai-insights"];
+const PROTECTED_PREFIXES = [
+  "/dashboard",
+  "/repositories",
+  "/settings",
+  "/chat",
+  "/architecture",
+  "/impact",
+  "/ai-insights",
+];
 
 function decideRouteAccess(pathname: string, isLoggedIn: boolean) {
   const isProtected = PROTECTED_PREFIXES.some((prefix) => pathname.startsWith(prefix));
@@ -21,7 +29,8 @@ function validateId(value: unknown): string {
 function validateMessage(body: unknown): { message: string } {
   if (!body || typeof body !== "object") throw new Error("Request body is required.");
   const { message } = body as Record<string, unknown>;
-  if (typeof message !== "string" || message.trim().length === 0) throw new Error("Message is required.");
+  if (typeof message !== "string" || message.trim().length === 0)
+    throw new Error("Message is required.");
   if (message.length > 10_000) throw new Error("Message must be under 10,000 characters.");
   return { message: message.trim() };
 }
@@ -139,19 +148,19 @@ describe("security — tsquery sanitization", () => {
         .split(/\s+/)
         .filter(Boolean)
         .map((w) => {
-          const sanitized = w.replace(/[|&():!@#*]/g, '');
-          return sanitized ? `${sanitized}:*` : '';
+          const sanitized = w.replace(/[|&():!@#*]/g, "");
+          return sanitized ? `${sanitized}:*` : "";
         })
         .filter(Boolean)
-        .join(' & ');
+        .join(" & ");
     }
 
     // Should produce valid tsquery
-    expect(sanitizeTsQuery('authentication middleware')).toBe('authentication:* & middleware:*');
-    expect(sanitizeTsQuery('foo | bar')).toBe('foo:* & bar:*');
-    expect(sanitizeTsQuery('test()')).toBe('test:*');
-    expect(sanitizeTsQuery('x:colon')).toBe('xcolon:*');
-    expect(sanitizeTsQuery('drop table')).toBe('drop:* & table:*');
+    expect(sanitizeTsQuery("authentication middleware")).toBe("authentication:* & middleware:*");
+    expect(sanitizeTsQuery("foo | bar")).toBe("foo:* & bar:*");
+    expect(sanitizeTsQuery("test()")).toBe("test:*");
+    expect(sanitizeTsQuery("x:colon")).toBe("xcolon:*");
+    expect(sanitizeTsQuery("drop table")).toBe("drop:* & table:*");
   });
 });
 
@@ -163,7 +172,7 @@ describe("security — error response safety", () => {
       { error: "Repository not found" },
     ];
     for (const resp of errorResponses) {
-      const msg = typeof resp.error === 'string' ? resp.error : resp.error.message;
+      const msg = typeof resp.error === "string" ? resp.error : resp.error.message;
       expect(msg).not.toMatch(/at .*\.ts:/); // stack trace pattern
       expect(msg).not.toMatch(/node_modules/);
     }

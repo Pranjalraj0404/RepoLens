@@ -48,13 +48,19 @@ export function CookieConsent() {
         role="region"
         aria-label="Cookie consent"
         className="fixed inset-x-4 bottom-4 z-50 mx-auto max-w-xl rounded-xl p-5 shadow-2xl"
-        style={{ background: '#111317', border: '1px solid rgba(255,255,255,0.08)' }}
+        style={{ background: "#111317", border: "1px solid rgba(255,255,255,0.08)" }}
       >
-        <p className="text-sm font-medium" style={{ color: '#f4f2eb' }}>We value your privacy</p>
-        <p className="mt-1.5 text-sm leading-relaxed" style={{ color: '#a3a19c' }}>
+        <p className="text-sm font-medium" style={{ color: "#f4f2eb" }}>
+          We value your privacy
+        </p>
+        <p className="mt-1.5 text-sm leading-relaxed" style={{ color: "#a3a19c" }}>
           We use necessary cookies for authentication and security. Optional cookies (analytics,
           marketing) are only enabled with your consent. See our{" "}
-          <Link href="/privacy" className="underline-offset-2 hover:underline" style={{ color: '#ffb59e' }}>
+          <Link
+            href="/privacy"
+            className="underline-offset-2 hover:underline"
+            style={{ color: "#ffb59e" }}
+          >
             Privacy Policy
           </Link>
           .
@@ -63,7 +69,11 @@ export function CookieConsent() {
           <button
             type="button"
             className="inline-flex items-center justify-center rounded-lg px-4 py-2 text-sm font-medium transition-colors"
-            style={{ background: 'rgba(255,255,255,0.05)', color: '#a3a19c', border: '1px solid rgba(255,255,255,0.08)' }}
+            style={{
+              background: "rgba(255,255,255,0.05)",
+              color: "#a3a19c",
+              border: "1px solid rgba(255,255,255,0.08)",
+            }}
             onClick={openSettings}
           >
             Cookie settings
@@ -71,7 +81,11 @@ export function CookieConsent() {
           <button
             type="button"
             className="inline-flex items-center justify-center rounded-lg px-4 py-2 text-sm font-medium transition-colors"
-            style={{ background: 'rgba(255,255,255,0.05)', color: '#f4f2eb', border: '1px solid rgba(255,255,255,0.08)' }}
+            style={{
+              background: "rgba(255,255,255,0.05)",
+              color: "#f4f2eb",
+              border: "1px solid rgba(255,255,255,0.08)",
+            }}
             onClick={rejectOptional}
           >
             Reject optional
@@ -79,7 +93,7 @@ export function CookieConsent() {
           <button
             type="button"
             className="inline-flex items-center justify-center rounded-lg px-4 py-2 text-sm font-medium transition-all"
-            style={{ background: '#ffb59e', color: '#0f111a' }}
+            style={{ background: "#ffb59e", color: "#0f111a" }}
             onClick={acceptAll}
           >
             Accept all
@@ -88,12 +102,10 @@ export function CookieConsent() {
       </div>
 
       <Dialog open={settingsOpen} onOpenChange={setSettingsOpen}>
-        <DialogContent
-          style={{ background: '#161820', borderColor: 'rgba(255,255,255,0.08)' }}
-        >
+        <DialogContent style={{ background: "#161820", borderColor: "rgba(255,255,255,0.08)" }}>
           <DialogHeader>
-            <DialogTitle style={{ color: '#f4f2eb' }}>Cookie settings</DialogTitle>
-            <DialogDescription style={{ color: '#a3a19c' }}>
+            <DialogTitle style={{ color: "#f4f2eb" }}>Cookie settings</DialogTitle>
+            <DialogDescription style={{ color: "#a3a19c" }}>
               Choose which cookies CodeAtlas may use. Necessary cookies keep you signed in and
               secure and cannot be disabled.
             </DialogDescription>
@@ -102,15 +114,23 @@ export function CookieConsent() {
           <div className="space-y-4 py-2">
             <div className="flex items-center justify-between gap-4">
               <div>
-                <p className="text-sm font-medium" style={{ color: '#f4f2eb' }}>Necessary</p>
-                <p className="text-xs" style={{ color: '#8b949e' }}>Authentication, security, session.</p>
+                <p className="text-sm font-medium" style={{ color: "#f4f2eb" }}>
+                  Necessary
+                </p>
+                <p className="text-xs" style={{ color: "#8b949e" }}>
+                  Authentication, security, session.
+                </p>
               </div>
               <Switch checked disabled aria-label="Necessary cookies (always enabled)" />
             </div>
             <div className="flex items-center justify-between gap-4">
               <div>
-                <p className="text-sm font-medium" style={{ color: '#f4f2eb' }}>Analytics</p>
-                <p className="text-xs" style={{ color: '#8b949e' }}>Anonymous usage measurement.</p>
+                <p className="text-sm font-medium" style={{ color: "#f4f2eb" }}>
+                  Analytics
+                </p>
+                <p className="text-xs" style={{ color: "#8b949e" }}>
+                  Anonymous usage measurement.
+                </p>
               </div>
               <Switch
                 checked={draftAnalytics}
@@ -120,8 +140,12 @@ export function CookieConsent() {
             </div>
             <div className="flex items-center justify-between gap-4">
               <div>
-                <p className="text-sm font-medium" style={{ color: '#f4f2eb' }}>Marketing</p>
-                <p className="text-xs" style={{ color: '#8b949e' }}>Personalized content and campaigns.</p>
+                <p className="text-sm font-medium" style={{ color: "#f4f2eb" }}>
+                  Marketing
+                </p>
+                <p className="text-xs" style={{ color: "#8b949e" }}>
+                  Personalized content and campaigns.
+                </p>
               </div>
               <Switch
                 checked={draftMarketing}
@@ -135,7 +159,11 @@ export function CookieConsent() {
             <button
               type="button"
               className="inline-flex items-center justify-center rounded-lg px-4 py-2 text-sm font-medium transition-colors"
-              style={{ background: 'rgba(255,255,255,0.05)', color: '#f4f2eb', border: '1px solid rgba(255,255,255,0.08)' }}
+              style={{
+                background: "rgba(255,255,255,0.05)",
+                color: "#f4f2eb",
+                border: "1px solid rgba(255,255,255,0.08)",
+              }}
               onClick={() => setSettingsOpen(false)}
             >
               Cancel
@@ -143,7 +171,7 @@ export function CookieConsent() {
             <button
               type="button"
               className="inline-flex items-center justify-center rounded-lg px-4 py-2 text-sm font-medium transition-all"
-              style={{ background: '#ffb59e', color: '#0f111a' }}
+              style={{ background: "#ffb59e", color: "#0f111a" }}
               onClick={saveSettings}
             >
               Save preferences

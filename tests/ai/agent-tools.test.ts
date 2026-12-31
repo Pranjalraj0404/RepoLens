@@ -56,11 +56,7 @@ describe("agent tool argument validation", () => {
   });
 
   it("sanitizes file paths to prevent traversal", () => {
-    const maliciousPaths = [
-      "../../../etc/passwd",
-      "src/../../.env",
-      "..\\windows\\system32",
-    ];
+    const maliciousPaths = ["../../../etc/passwd", "src/../../.env", "..\\windows\\system32"];
 
     for (const path of maliciousPaths) {
       const sanitized = path.replace(/\.\./g, "").replace(/\\/g, "/");
@@ -109,7 +105,13 @@ describe("agent authorization", () => {
 
   it("agent never performs destructive actions", () => {
     // The agent tool set is read-only by design
-    const readOnlyTools = ["searchCode", "getFile", "findDependencies", "searchCommits", "analyzeImpact"];
+    const readOnlyTools = [
+      "searchCode",
+      "getFile",
+      "findDependencies",
+      "searchCommits",
+      "analyzeImpact",
+    ];
     const destructivePatterns = ["delete", "update", "create", "write", "execute", "run"];
 
     for (const tool of readOnlyTools) {

@@ -34,9 +34,12 @@ export class GeminiProvider implements AIProvider {
       const key = process.env.GEMINI_API_KEY?.trim();
       if (!key) throw new Error("GEMINI_API_KEY is not configured");
       this.genAI = new GoogleGenerativeAI(key);
-      this.model = this.genAI.getGenerativeModel({
-        model: process.env.GEMINI_MODEL?.trim() || "gemini-2.5-flash",
-      }, { timeout: 30_000 });
+      this.model = this.genAI.getGenerativeModel(
+        {
+          model: process.env.GEMINI_MODEL?.trim() || "gemini-2.5-flash",
+        },
+        { timeout: 30_000 },
+      );
     }
     return this.model;
   }
@@ -48,7 +51,10 @@ export class GeminiProvider implements AIProvider {
       return result.response.text().length > 0;
     } catch (error) {
       const status = (error as { status?: number } | null)?.status;
-      console.warn("[gemini] Health check failed", typeof status === "number" ? `HTTP ${status}` : "configuration or connectivity error");
+      console.warn(
+        "[gemini] Health check failed",
+        typeof status === "number" ? `HTTP ${status}` : "configuration or connectivity error",
+      );
       return false;
     }
   }
@@ -83,10 +89,7 @@ export class GeminiProvider implements AIProvider {
     };
   }
 
-  async chatStream(
-    request: ChatCompletionRequest,
-    callbacks: StreamCallbacks,
-  ): Promise<void> {
+  async chatStream(request: ChatCompletionRequest, callbacks: StreamCallbacks): Promise<void> {
     const model = this.getModel();
 
     const systemInstruction = request.system || undefined;
@@ -119,9 +122,7 @@ export class GeminiProvider implements AIProvider {
     callbacks.onDone({ input: inputTokens, output: outputTokens });
   }
 
-  async agentChat(
-    request: AgentCompletionRequest,
-  ): Promise<AgentCompletionResponse> {
+  async agentChat(request: AgentCompletionRequest): Promise<AgentCompletionResponse> {
     // For agent chat, we'll use the basic chat since tool calling requires complex types
     const response = await this.chat({
       messages: request.messages,
@@ -129,9 +130,7 @@ export class GeminiProvider implements AIProvider {
       maxTokens: request.maxTokens,
     });
 
-    const content: ContentBlock[] = [
-      { type: "text", text: response.content },
-    ];
+    const content: ContentBlock[] = [{ type: "text", text: response.content }];
 
     return {
       content,

@@ -108,13 +108,21 @@ export default function DocsPage() {
               </h2>
               <pre className="mt-5 overflow-x-auto rounded-lg bg-background/80 border border-white/5 p-5 font-mono text-xs leading-relaxed text-on-surface-variant">
                 <code>
-                  <span className="text-on-surface-variant/60"># Install dependencies</span>{"\n"}
-                  <span className="text-primary">pnpm install</span>{"\n\n"}
-                  <span className="text-on-surface-variant/60"># Fill in DATABASE_URL, AUTH_SECRET, GITHUB_CLIENT_ID/SECRET</span>{"\n"}
+                  <span className="text-on-surface-variant/60"># Install dependencies</span>
+                  {"\n"}
+                  <span className="text-primary">pnpm install</span>
+                  {"\n\n"}
+                  <span className="text-on-surface-variant/60">
+                    # Fill in DATABASE_URL, AUTH_SECRET, GITHUB_CLIENT_ID/SECRET
+                  </span>
+                  {"\n"}
                   <span className="text-primary">cp</span> .env.example .env{"\n\n"}
-                  <span className="text-on-surface-variant/60"># Create + apply migrations</span>{"\n"}
-                  <span className="text-primary">pnpm db:migrate</span>{"\n\n"}
-                  <span className="text-on-surface-variant/60"># http://localhost:3000</span>{"\n"}
+                  <span className="text-on-surface-variant/60"># Create + apply migrations</span>
+                  {"\n"}
+                  <span className="text-primary">pnpm db:migrate</span>
+                  {"\n\n"}
+                  <span className="text-on-surface-variant/60"># http://localhost:3000</span>
+                  {"\n"}
                   <span className="text-primary">pnpm dev</span>
                 </code>
               </pre>

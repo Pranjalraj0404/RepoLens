@@ -26,7 +26,10 @@ export async function requireApiUser(): Promise<{ id: string }> {
     // If auth() throws (corrupted cookie, DB failure), convert to a
     // clean 401 instead of an unhandled exception.
     if (error instanceof ApiError) throw error;
-    console.error("[API Auth] Session check failed:", error instanceof Error ? error.message : error);
+    console.error(
+      "[API Auth] Session check failed:",
+      error instanceof Error ? error.message : error,
+    );
     throw new ApiError(401, "UNAUTHENTICATED", "You must be signed in.");
   }
 }

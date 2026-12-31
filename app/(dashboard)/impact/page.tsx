@@ -22,8 +22,21 @@ export default async function ImpactPage() {
   const whereIndexed = { repository: { userId, status: "INDEXED" } };
 
   let repositories: { id: string; name: string; fullName: string | null }[] = [];
-  let symbols: { id: string; name: string; type: string; startLine: number; endLine: number; file: { path: string }; repository: { name: string } }[] = [];
-  let dependencies: { sourcePath: string; target: string; targetPath: string | null; kind: string }[] = [];
+  let symbols: {
+    id: string;
+    name: string;
+    type: string;
+    startLine: number;
+    endLine: number;
+    file: { path: string };
+    repository: { name: string };
+  }[] = [];
+  let dependencies: {
+    sourcePath: string;
+    target: string;
+    targetPath: string | null;
+    kind: string;
+  }[] = [];
 
   try {
     [repositories, symbols, dependencies] = await Promise.all([

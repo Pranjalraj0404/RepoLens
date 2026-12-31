@@ -52,20 +52,20 @@ Instead of blindly pasting snippets into a generic LLM chat, RepoLens ingests yo
 
 ## Features
 
-| Capability | Status | Implementation Details |
-| :--- | :---: | :--- |
-| **Authentication** | Implemented | Auth.js v5 (JWT sessions, Prisma adapter), email/password signup with `bcryptjs`, email verification, password reset, and optional GitHub & Google OAuth (`services/auth.ts`, `app/api/auth/*`). |
-| **GitHub Integration & Ingestion** | Implemented | Fetches repository lists, Git trees, and blobs with concurrency control (`8` workers), SHA-based incremental comparison, ignore rules, and atomic Prisma swaps (`lib/github.ts`, `lib/ingestion/ingest.ts`). |
-| **Code Parsing** | Implemented | **TypeScript / JavaScript** (`.ts`, `.tsx`, `.js`, `.jsx`, `.mjs`, `.cjs`) parsed via TypeScript compiler AST with regex fallback; **Java** (`.java`) parsed via keyword-guarded line parser (`lib/ingestion/parser.ts`). |
-| **Hybrid Retrieval (RAG)** | Implemented | Model-scoped `pgvector` cosine similarity + PostgreSQL `to_tsvector`/`ts_rank_cd` full-text search merged with **Reciprocal Rank Fusion (RRF, `k=60`)** (`lib/ai/vector-search.ts`). |
-| **Streaming Codebase Chat** | Implemented | SSE-streaming multi-turn Q&A with persisted conversations/messages, confidence scoring, and **verified citation extraction** validated against retrieved `chunkId`s (`lib/ai/rag.ts`, `app/api/repositories/[id]/chat/route.ts`). |
-| **Tool-Using AI Agent** | Implemented | Controlled agent loop (max `5` tool rounds) with repository-isolated tools: `searchCode`, `getFile`, `findDependencies`, `searchCommits`, `analyzeImpact` (`lib/ai/agent.ts`). |
-| **Architecture View** | Implemented | Repository dependency graph API and explorer exposing files, extracted symbols, languages, and import edges (`app/api/repositories/[id]/architecture/route.ts`). |
-| **Change Impact Analysis** | Implemented | Multi-hop BFS transitive dependency analysis with cycle detection (DFS) in `lib/ingestion/graph.ts`, REST impact endpoint, and agent tool integration. |
-| **Git Intelligence** | Implemented | Live GitHub commit history, file-scoped commit filtering, and commit diff metadata (`app/api/repositories/[id]/git/route.ts`). |
-| **Token Encryption at Rest** | Implemented | AES-256-GCM encryption (`enc:v1:`) for persisted OAuth tokens using `TOKEN_ENCRYPTION_KEY` (falling back to `AUTH_SECRET`) (`lib/crypto.ts`). |
-| **Multi-Provider AI** | Implemented | Switchable LLM backend via `AI_PROVIDER`: **Google Gemini** (default), **Anthropic Claude**, or local **Ollama** (`lib/ai/providers/*`). |
-| **Email Delivery** | Implemented | Resend API priority, custom SMTP, Gmail App Password SMTP, and Ethereal fallback for local development (`lib/email.ts`). |
+| Capability                         |   Status    | Implementation Details                                                                                                                                                                                                            |
+| :--------------------------------- | :---------: | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Authentication**                 | Implemented | Auth.js v5 (JWT sessions, Prisma adapter), email/password signup with `bcryptjs`, email verification, password reset, and optional GitHub & Google OAuth (`services/auth.ts`, `app/api/auth/*`).                                  |
+| **GitHub Integration & Ingestion** | Implemented | Fetches repository lists, Git trees, and blobs with concurrency control (`8` workers), SHA-based incremental comparison, ignore rules, and atomic Prisma swaps (`lib/github.ts`, `lib/ingestion/ingest.ts`).                      |
+| **Code Parsing**                   | Implemented | **TypeScript / JavaScript** (`.ts`, `.tsx`, `.js`, `.jsx`, `.mjs`, `.cjs`) parsed via TypeScript compiler AST with regex fallback; **Java** (`.java`) parsed via keyword-guarded line parser (`lib/ingestion/parser.ts`).         |
+| **Hybrid Retrieval (RAG)**         | Implemented | Model-scoped `pgvector` cosine similarity + PostgreSQL `to_tsvector`/`ts_rank_cd` full-text search merged with **Reciprocal Rank Fusion (RRF, `k=60`)** (`lib/ai/vector-search.ts`).                                              |
+| **Streaming Codebase Chat**        | Implemented | SSE-streaming multi-turn Q&A with persisted conversations/messages, confidence scoring, and **verified citation extraction** validated against retrieved `chunkId`s (`lib/ai/rag.ts`, `app/api/repositories/[id]/chat/route.ts`). |
+| **Tool-Using AI Agent**            | Implemented | Controlled agent loop (max `5` tool rounds) with repository-isolated tools: `searchCode`, `getFile`, `findDependencies`, `searchCommits`, `analyzeImpact` (`lib/ai/agent.ts`).                                                    |
+| **Architecture View**              | Implemented | Repository dependency graph API and explorer exposing files, extracted symbols, languages, and import edges (`app/api/repositories/[id]/architecture/route.ts`).                                                                  |
+| **Change Impact Analysis**         | Implemented | Multi-hop BFS transitive dependency analysis with cycle detection (DFS) in `lib/ingestion/graph.ts`, REST impact endpoint, and agent tool integration.                                                                            |
+| **Git Intelligence**               | Implemented | Live GitHub commit history, file-scoped commit filtering, and commit diff metadata (`app/api/repositories/[id]/git/route.ts`).                                                                                                    |
+| **Token Encryption at Rest**       | Implemented | AES-256-GCM encryption (`enc:v1:`) for persisted OAuth tokens using `TOKEN_ENCRYPTION_KEY` (falling back to `AUTH_SECRET`) (`lib/crypto.ts`).                                                                                     |
+| **Multi-Provider AI**              | Implemented | Switchable LLM backend via `AI_PROVIDER`: **Google Gemini** (default), **Anthropic Claude**, or local **Ollama** (`lib/ai/providers/*`).                                                                                          |
+| **Email Delivery**                 | Implemented | Resend API priority, custom SMTP, Gmail App Password SMTP, and Ethereal fallback for local development (`lib/email.ts`).                                                                                                          |
 
 ---
 
@@ -107,16 +107,16 @@ flowchart TB
 
 ## Tech Stack
 
-| Layer | Technologies |
-| :--- | :--- |
-| **Framework** | Next.js 15 (`App Router`), React 19, TypeScript 5.9 |
-| **Styling & UI** | Tailwind CSS 4, Radix UI, Framer Motion, Lucide Icons, `class-variance-authority` |
-| **Authentication** | Auth.js v5 (`next-auth@5.0.0-beta.32`), `@auth/prisma-adapter`, `bcryptjs` |
-| **Database & Search** | PostgreSQL 16+, `pgvector`, Prisma 6 (Neon supported for production) |
-| **AI & Embeddings** | `@google/generative-ai` (Gemini), `@anthropic-ai/sdk` (Claude), Ollama REST, built-in `ngram-rp` 384-d |
-| **Email** | Resend (`resend`), Nodemailer (`nodemailer`) |
-| **Testing & Tooling** | Vitest 3, Testing Library, jsdom, ESLint 9, Prettier 3 |
-| **Deployment & CI** | Docker (multi-stage Node 22 Alpine), Docker Compose, GitHub Actions, Vercel |
+| Layer                 | Technologies                                                                                           |
+| :-------------------- | :----------------------------------------------------------------------------------------------------- |
+| **Framework**         | Next.js 15 (`App Router`), React 19, TypeScript 5.9                                                    |
+| **Styling & UI**      | Tailwind CSS 4, Radix UI, Framer Motion, Lucide Icons, `class-variance-authority`                      |
+| **Authentication**    | Auth.js v5 (`next-auth@5.0.0-beta.32`), `@auth/prisma-adapter`, `bcryptjs`                             |
+| **Database & Search** | PostgreSQL 16+, `pgvector`, Prisma 6 (Neon supported for production)                                   |
+| **AI & Embeddings**   | `@google/generative-ai` (Gemini), `@anthropic-ai/sdk` (Claude), Ollama REST, built-in `ngram-rp` 384-d |
+| **Email**             | Resend (`resend`), Nodemailer (`nodemailer`)                                                           |
+| **Testing & Tooling** | Vitest 3, Testing Library, jsdom, ESLint 9, Prettier 3                                                 |
+| **Deployment & CI**   | Docker (multi-stage Node 22 Alpine), Docker Compose, GitHub Actions, Vercel                            |
 
 ---
 
@@ -237,9 +237,11 @@ pnpm dev
 Open [http://localhost:3000](http://localhost:3000).
 
 > **Full-stack Docker option:** Build and run the app, PostgreSQL, and Redis together via:
+>
 > ```bash
 > docker compose -f infra/compose/compose.yml --profile full up -d --build
 > ```
+>
 > Note: `infra/compose/compose.yml` loads `../../.env.local` for the `app` service.
 
 ---
@@ -250,50 +252,50 @@ All credentials are strictly server-side. Never commit `.env` or `.env.local`.
 
 ### Core & Security
 
-| Variable | Required | Default / Format | Purpose |
-| :--- | :---: | :--- | :--- |
-| `DATABASE_URL` | Yes | `postgresql://...` | PostgreSQL connection URL (with `sslmode=require` on Neon). Do not wrap in literal quotes inside Vercel env UI. |
-| `AUTH_SECRET` | Yes | 32-byte base64 | Auth.js JWT signing secret; also fallback key for token encryption. |
-| `TOKEN_ENCRYPTION_KEY` | Recommended | 64 hex chars | Dedicated AES-256-GCM key for encrypting stored OAuth tokens (`lib/crypto.ts`). Do not rotate casually without re-encryption. |
-| `AUTH_URL` | Recommended | `http://localhost:3000` | Canonical application origin used by Auth.js and email links. |
-| `NEXTAUTH_URL` | Fallback | `http://localhost:3000` | Fallback origin if `AUTH_URL` is unset. |
+| Variable               |  Required   | Default / Format        | Purpose                                                                                                                       |
+| :--------------------- | :---------: | :---------------------- | :---------------------------------------------------------------------------------------------------------------------------- |
+| `DATABASE_URL`         |     Yes     | `postgresql://...`      | PostgreSQL connection URL (with `sslmode=require` on Neon). Do not wrap in literal quotes inside Vercel env UI.               |
+| `AUTH_SECRET`          |     Yes     | 32-byte base64          | Auth.js JWT signing secret; also fallback key for token encryption.                                                           |
+| `TOKEN_ENCRYPTION_KEY` | Recommended | 64 hex chars            | Dedicated AES-256-GCM key for encrypting stored OAuth tokens (`lib/crypto.ts`). Do not rotate casually without re-encryption. |
+| `AUTH_URL`             | Recommended | `http://localhost:3000` | Canonical application origin used by Auth.js and email links.                                                                 |
+| `NEXTAUTH_URL`         |  Fallback   | `http://localhost:3000` | Fallback origin if `AUTH_URL` is unset.                                                                                       |
 
 ### OAuth Providers
 
 OAuth providers are dynamically enabled in `services/auth.config.ts` only when both client ID and secret are configured.
 
-| Variable | Purpose |
-| :--- | :--- |
+| Variable                                   | Purpose                                                                            |
+| :----------------------------------------- | :--------------------------------------------------------------------------------- |
 | `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET` | GitHub OAuth sign-in and repository ingestion (`read:user user:email repo` scope). |
-| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Google OAuth sign-in. |
+| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Google OAuth sign-in.                                                              |
 
 ### Email (Verification & Password Reset)
 
 Delivery priority in `lib/email.ts`: **Resend** → **Custom SMTP** → **Gmail SMTP** → **Ethereal** (dev-only fallback).
 
-| Variable | Purpose |
-| :--- | :--- |
-| `RESEND_API_KEY` | Resend API key (recommended). |
-| `EMAIL_FROM` | Sender header (e.g. `CodeAtlas <noreply@yourdomain.com>`). |
-| `SMTP_HOST`, `SMTP_PORT` | Custom SMTP host and port (`465` enables TLS; default `587`). |
+| Variable                     | Purpose                                                                         |
+| :--------------------------- | :------------------------------------------------------------------------------ |
+| `RESEND_API_KEY`             | Resend API key (recommended).                                                   |
+| `EMAIL_FROM`                 | Sender header (e.g. `CodeAtlas <noreply@yourdomain.com>`).                      |
+| `SMTP_HOST`, `SMTP_PORT`     | Custom SMTP host and port (`465` enables TLS; default `587`).                   |
 | `SMTP_USER`, `SMTP_PASSWORD` | SMTP credentials (or Gmail address + App Password when `SMTP_HOST` is omitted). |
 
 ### AI & Embeddings
 
-| Variable | Default | Purpose |
-| :--- | :--- | :--- |
-| `AI_PROVIDER` | `gemini` | Active LLM provider: `gemini`, `claude`, or `ollama`. |
-| `GEMINI_API_KEY` | — | Required when `AI_PROVIDER=gemini` or using Gemini embeddings. |
-| `GEMINI_MODEL` | `gemini-2.5-flash` | Gemini chat model identifier. |
-| `ANTHROPIC_API_KEY` | — | Required when `AI_PROVIDER=claude`. |
-| `CLAUDE_MODEL` | `claude-sonnet-4-20250514` | Anthropic Claude model identifier. |
-| `OLLAMA_BASE_URL` | `http://localhost:11434` | Reachable local/remote Ollama server URL. |
-| `OLLAMA_CHAT_MODEL` | `llama3.1` | Ollama chat model name. |
-| `OLLAMA_EMBEDDING_MODEL` | `nomic-embed-text` | Ollama embedding model name. |
-| `EMBEDDING_PROVIDER` | `ngram-rp` | Local vectors by default; set to `gemini` explicitly to use Google embeddings. |
-| `GEMINI_EMBEDDING_MODEL` | `gemini-embedding-001` | Gemini embedding model requested at 384 dimensions. |
+| Variable                 | Default                    | Purpose                                                                        |
+| :----------------------- | :------------------------- | :----------------------------------------------------------------------------- |
+| `AI_PROVIDER`            | `gemini`                   | Active LLM provider: `gemini`, `claude`, or `ollama`.                          |
+| `GEMINI_API_KEY`         | —                          | Required when `AI_PROVIDER=gemini` or using Gemini embeddings.                 |
+| `GEMINI_MODEL`           | `gemini-2.5-flash`         | Gemini chat model identifier.                                                  |
+| `ANTHROPIC_API_KEY`      | —                          | Required when `AI_PROVIDER=claude`.                                            |
+| `CLAUDE_MODEL`           | `claude-sonnet-4-20250514` | Anthropic Claude model identifier.                                             |
+| `OLLAMA_BASE_URL`        | `http://localhost:11434`   | Reachable local/remote Ollama server URL.                                      |
+| `OLLAMA_CHAT_MODEL`      | `llama3.1`                 | Ollama chat model name.                                                        |
+| `OLLAMA_EMBEDDING_MODEL` | `nomic-embed-text`         | Ollama embedding model name.                                                   |
+| `EMBEDDING_PROVIDER`     | `ngram-rp`                 | Local vectors by default; set to `gemini` explicitly to use Google embeddings. |
+| `GEMINI_EMBEDDING_MODEL` | `gemini-embedding-001`     | Gemini embedding model requested at 384 dimensions.                            |
 
-> **Embedding compatibility:** Both providers produce 384 dimensions to match pgvector. Keep `EMBEDDING_PROVIDER=ngram-rp` for local vectors, or explicitly opt in to Gemini and re-index the repository after switching models. When remote embedding generation fails, chunk indexing continues for keyword search.
+> **Embedding compatibility:** Both providers produce 384 dimensions to match pgvector. Keep `EMBEDDING_PROVIDER=ngram-rp` for local vectors, or explicitly opt in to Gemini and re-index the repository after switching models. If Gemini fails, indexing automatically generates local vectors for the remainder of the operation. Each vector is stored with its actual model label; searches compare vectors only within the same model and retain keyword retrieval. Local embeddings provide code-text similarity, not Gemini's semantic quality. Gemini chat still requires an active API key.
 
 ---
 
@@ -301,8 +303,8 @@ Delivery priority in `lib/email.ts`: **Resend** → **Custom SMTP** → **Gmail 
 
 Configure exact redirect URIs for each provider:
 
-| Provider | Local Development | Production |
-| :--- | :--- | :--- |
+| Provider   | Local Development                                | Production                                                    |
+| :--------- | :----------------------------------------------- | :------------------------------------------------------------ |
 | **GitHub** | `http://localhost:3000/api/auth/callback/github` | `https://repo-lens-sable.vercel.app/api/auth/callback/github` |
 | **Google** | `http://localhost:3000/api/auth/callback/google` | `https://repo-lens-sable.vercel.app/api/auth/callback/google` |
 
@@ -316,28 +318,28 @@ Configure exact redirect URIs for each provider:
 
 All repository and AI health routes require an authenticated session and enforce ownership scoping (`userId`).
 
-| Method & Endpoint | Auth | Description |
-| :--- | :---: | :--- |
-| `GET /api/health` | Public | Web-process liveness check (`{ status: "ok", service: "codeatlas-web" }`). |
-| `GET /api/ai/health` | Required | Reports configured AI provider name and availability. |
-| `POST /api/auth/signup` | Public | Register a new email/password account and send verification email. |
-| `GET /api/auth/verify-email` | Public | Verify email token and activate credential login. |
-| `POST /api/auth/resend-verification` | Public | Resend email verification link. |
-| `POST /api/auth/forgot-password` | Public | Send password reset email. |
-| `POST /api/auth/reset-password` | Public | Reset password using a valid token. |
-| `GET/POST /api/auth/[...nextauth]` | Public | Auth.js v5 handlers (OAuth callbacks, session, sign-in/out). |
-| `GET /api/github/repositories` | Required | List repositories accessible via the user's encrypted GitHub token. |
-| `GET /api/repositories` | Required | List connected repositories for the signed-in user. |
-| `POST /api/repositories` | Required | Connect a GitHub repository and queue ingestion. |
-| `GET /api/repositories/[id]` | Required | Retrieve repository details, metrics, and latest ingestion job. |
-| `DELETE /api/repositories/[id]` | Required | Disconnect and cascade-delete a repository and its indexed data. |
-| `POST /api/repositories/[id]/reindex` | Required | Trigger a background re-indexing job (`202 Accepted`). |
-| `POST /api/repositories/[id]/chat` | Required | Streaming SSE RAG chat endpoint (rate limit: `10 req/min/user`). |
-| `GET /api/repositories/[id]/architecture` | Required | Returns file nodes, symbols, and resolved import edges. |
-| `POST /api/repositories/[id]/impact` | Required | Transitive impact analysis for a symbol or path (rate limit: `20 req/min/user`). |
-| `GET /api/repositories/[id]/git` | Required | GitHub commit history (`?path=`, `?page=`) or single commit details (`?sha=`). |
-| `GET /api/conversations/[id]/messages` | Required | Load persisted conversation message history. |
-| `DELETE /api/user/delete` | Required | Delete the authenticated user account and associated data. |
+| Method & Endpoint                         |   Auth   | Description                                                                      |
+| :---------------------------------------- | :------: | :------------------------------------------------------------------------------- |
+| `GET /api/health`                         |  Public  | Web-process liveness check (`{ status: "ok", service: "codeatlas-web" }`).       |
+| `GET /api/ai/health`                      | Required | Reports configured AI provider name and availability.                            |
+| `POST /api/auth/signup`                   |  Public  | Register a new email/password account and send verification email.               |
+| `GET /api/auth/verify-email`              |  Public  | Verify email token and activate credential login.                                |
+| `POST /api/auth/resend-verification`      |  Public  | Resend email verification link.                                                  |
+| `POST /api/auth/forgot-password`          |  Public  | Send password reset email.                                                       |
+| `POST /api/auth/reset-password`           |  Public  | Reset password using a valid token.                                              |
+| `GET/POST /api/auth/[...nextauth]`        |  Public  | Auth.js v5 handlers (OAuth callbacks, session, sign-in/out).                     |
+| `GET /api/github/repositories`            | Required | List repositories accessible via the user's encrypted GitHub token.              |
+| `GET /api/repositories`                   | Required | List connected repositories for the signed-in user.                              |
+| `POST /api/repositories`                  | Required | Connect a GitHub repository and queue ingestion.                                 |
+| `GET /api/repositories/[id]`              | Required | Retrieve repository details, metrics, and latest ingestion job.                  |
+| `DELETE /api/repositories/[id]`           | Required | Disconnect and cascade-delete a repository and its indexed data.                 |
+| `POST /api/repositories/[id]/reindex`     | Required | Trigger a background re-indexing job (`202 Accepted`).                           |
+| `POST /api/repositories/[id]/chat`        | Required | Streaming SSE RAG chat endpoint (rate limit: `10 req/min/user`).                 |
+| `GET /api/repositories/[id]/architecture` | Required | Returns file nodes, symbols, and resolved import edges.                          |
+| `POST /api/repositories/[id]/impact`      | Required | Transitive impact analysis for a symbol or path (rate limit: `20 req/min/user`). |
+| `GET /api/repositories/[id]/git`          | Required | GitHub commit history (`?path=`, `?page=`) or single commit details (`?sha=`).   |
+| `GET /api/conversations/[id]/messages`    | Required | Load persisted conversation message history.                                     |
+| `DELETE /api/user/delete`                 | Required | Delete the authenticated user account and associated data.                       |
 
 ---
 
@@ -422,15 +424,15 @@ Tracking honestly from [`PROGRESS.md`](PROGRESS.md), [`AUDIT_REPORT.md`](AUDIT_R
 
 ## Troubleshooting
 
-| Issue | Likely Cause & Resolution |
-| :--- | :--- |
-| `type "vector" does not exist` | Enable pgvector (`CREATE EXTENSION IF NOT EXISTS vector;`) before running embedding migrations, or use `pgvector/pgvector:pg16`. |
-| `Vector dimension mismatch` / `expected 384 dimensions` | Use `EMBEDDING_PROVIDER=ngram-rp` or a Gemini model supporting 384-dimensional output, then re-index. |
-| `redirect_uri_mismatch` on OAuth | Confirm `AUTH_URL` and the exact provider callback URL match your environment without trailing slashes. |
-| Verification email not delivered | Check `RESEND_API_KEY` + verified sender domain in `EMAIL_FROM`, or configure `SMTP_USER` / `SMTP_PASSWORD` (without keys, dev falls back to Ethereal). |
-| GitHub sign-in buttons disabled | Both `GITHUB_CLIENT_ID` and `GITHUB_CLIENT_SECRET` (or Google equivalents) must be set in `.env`. |
-| AI chat returns error or unavailable | Check `GET /api/ai/health` (authenticated). HTTP 403 CONSUMER_SUSPENDED requires a valid key from an active Google AI project; changing models alone will not resolve it. |
-| Large repo stops mid-index on Vercel | Serverless execution timeout hit; run ingestion in a long-lived container or move to a background worker. |
+| Issue                                                   | Likely Cause & Resolution                                                                                                                                                 |
+| :------------------------------------------------------ | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `type "vector" does not exist`                          | Enable pgvector (`CREATE EXTENSION IF NOT EXISTS vector;`) before running embedding migrations, or use `pgvector/pgvector:pg16`.                                          |
+| `Vector dimension mismatch` / `expected 384 dimensions` | Use `EMBEDDING_PROVIDER=ngram-rp` or a Gemini model supporting 384-dimensional output, then re-index.                                                                     |
+| `redirect_uri_mismatch` on OAuth                        | Confirm `AUTH_URL` and the exact provider callback URL match your environment without trailing slashes.                                                                   |
+| Verification email not delivered                        | Check `RESEND_API_KEY` + verified sender domain in `EMAIL_FROM`, or configure `SMTP_USER` / `SMTP_PASSWORD` (without keys, dev falls back to Ethereal).                   |
+| GitHub sign-in buttons disabled                         | Both `GITHUB_CLIENT_ID` and `GITHUB_CLIENT_SECRET` (or Google equivalents) must be set in `.env`.                                                                         |
+| AI chat returns error or unavailable                    | Check `GET /api/ai/health` (authenticated). HTTP 403 CONSUMER_SUSPENDED requires a valid key from an active Google AI project; changing models alone will not resolve it. |
+| Large repo stops mid-index on Vercel                    | Serverless execution timeout hit; run ingestion in a long-lived container or move to a background worker.                                                                 |
 
 ---
 

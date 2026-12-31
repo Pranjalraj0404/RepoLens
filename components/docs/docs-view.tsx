@@ -230,10 +230,22 @@ function CodeBlock({ code }: { code: string }) {
   };
 
   return (
-    <div className="relative mt-4 rounded-lg overflow-hidden" style={{ background: "rgba(0,0,0,0.3)" }}>
-      <div className="flex items-center justify-between px-4 py-2" style={{ borderBottom: "1px solid rgba(255,255,255,0.05)" }}>
-        <span className="text-xs" style={{ color: "#8b949e" }}>Code</span>
-        <button onClick={copy} className="text-xs flex items-center gap-1" style={{ color: "#8b949e" }}>
+    <div
+      className="relative mt-4 rounded-lg overflow-hidden"
+      style={{ background: "rgba(0,0,0,0.3)" }}
+    >
+      <div
+        className="flex items-center justify-between px-4 py-2"
+        style={{ borderBottom: "1px solid rgba(255,255,255,0.05)" }}
+      >
+        <span className="text-xs" style={{ color: "#8b949e" }}>
+          Code
+        </span>
+        <button
+          onClick={copy}
+          className="text-xs flex items-center gap-1"
+          style={{ color: "#8b949e" }}
+        >
           {copied ? <Check size={12} /> : <Copy size={12} />}
           {copied ? "Copied" : "Copy"}
         </button>
@@ -305,14 +317,15 @@ export function DocsView() {
               </h1>
             </div>
 
-            <div
-              className="prose prose-invert max-w-none"
-              style={{ color: "#a3a19c" }}
-            >
+            <div className="prose prose-invert max-w-none" style={{ color: "#a3a19c" }}>
               {currentSection.content.split("\n").map((paragraph, i) => {
                 if (paragraph.startsWith("### ")) {
                   return (
-                    <h3 key={i} className="text-lg font-semibold mt-6 mb-3" style={{ color: "#f4f2eb" }}>
+                    <h3
+                      key={i}
+                      className="text-lg font-semibold mt-6 mb-3"
+                      style={{ color: "#f4f2eb" }}
+                    >
                       {paragraph.replace("### ", "")}
                     </h3>
                   );
@@ -325,7 +338,12 @@ export function DocsView() {
                     </div>
                   );
                 }
-                if (paragraph.startsWith("1. ") || paragraph.startsWith("2. ") || paragraph.startsWith("3. ") || paragraph.startsWith("4. ")) {
+                if (
+                  paragraph.startsWith("1. ") ||
+                  paragraph.startsWith("2. ") ||
+                  paragraph.startsWith("3. ") ||
+                  paragraph.startsWith("4. ")
+                ) {
                   return (
                     <div key={i} className="flex items-start gap-2 mb-2 ml-4">
                       <span className="font-mono text-xs" style={{ color: "#ffb59e" }}>
@@ -338,7 +356,11 @@ export function DocsView() {
                 if (paragraph.trim() === "") {
                   return <div key={i} className="h-3" />;
                 }
-                return <p key={i} className="mb-3">{paragraph}</p>;
+                return (
+                  <p key={i} className="mb-3">
+                    {paragraph}
+                  </p>
+                );
               })}
             </div>
 

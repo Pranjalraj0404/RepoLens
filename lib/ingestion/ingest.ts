@@ -96,7 +96,9 @@ export async function ingestRepository(jobId: string, repositoryId: string): Pro
       select: { path: true, sha: true },
     });
     const existingShaByPath = new Map(existingFiles.map((f) => [f.path, f.sha]));
-    const changedFiles = indexable.filter((entry) => existingShaByPath.get(entry.path) !== entry.sha);
+    const changedFiles = indexable.filter(
+      (entry) => existingShaByPath.get(entry.path) !== entry.sha,
+    );
     const unchangedCount = indexable.length - changedFiles.length;
 
     await updateJob(jobId, {
@@ -130,93 +132,100 @@ export async function ingestRepository(jobId: string, repositoryId: string): Pro
     await updateJob(jobId, { stage: "PARSING", progress: 60 });
 
     // ── Atomic swap (incremental: only update changed files) ───────────
-    await prisma.$transaction(async (tx) => {
-      if (changedFiles.length > 0 && changedFiles.length < indexable.length) {
-        // Incremental: update only changed files
-        const changedPaths = new Set(changedFiles.map((e) => e.path));
-        // Delete symbols/deps for changed files, then re-create
-        const changedFileRecords = await tx.repoFile.findMany({
-          where: { repositoryId, path: { in: [...changedPaths] } },
-          select: { id: true, path: true },
-        });
-        const changedFileIds = changedFileRecords.map((f) => f.id);
-        if (changedFileIds.length > 0) {
-          await tx.symbol.deleteMany({ where: { fileId: { in: changedFileIds } } });
-          await tx.dependency.deleteMany({ where: { fileId: { in: changedFileIds } } });
-        }
-        // Delete old repoFile records for changed paths, then insert new ones
-        await tx.repoFile.deleteMany({ where: { repositoryId, path: { in: [...changedPaths] } } });
-        // Insert changed files
-        if (parsed.length > 0) {
-          await tx.repoFile.createMany({
-            data: parsed.map(({ entry, content, result }) => ({
-              repositoryId,
-              path: entry.path,
-              language: result.language,
-              content,
-              size: entry.size,
-              sha: entry.sha,
-            })),
+    await prisma.$transaction(
+      async (tx) => {
+        if (changedFiles.length > 0 && changedFiles.length < indexable.length) {
+          // Incremental: update only changed files
+          const changedPaths = new Set(changedFiles.map((e) => e.path));
+          // Delete symbols/deps for changed files, then re-create
+          const changedFileRecords = await tx.repoFile.findMany({
+            where: { repositoryId, path: { in: [...changedPaths] } },
+            select: { id: true, path: true },
           });
-        }
-      } else {
-        // Full re-index: delete everything and recreate
-        await tx.repoFile.deleteMany({ where: { repositoryId } });
-        if (parsed.length > 0) {
-          await tx.repoFile.createMany({
-            data: parsed.map(({ entry, content, result }) => ({
-              repositoryId,
-              path: entry.path,
-              language: result.language,
-              content,
-              size: entry.size,
-              sha: entry.sha,
-            })),
+          const changedFileIds = changedFileRecords.map((f) => f.id);
+          if (changedFileIds.length > 0) {
+            await tx.symbol.deleteMany({ where: { fileId: { in: changedFileIds } } });
+            await tx.dependency.deleteMany({ where: { fileId: { in: changedFileIds } } });
+          }
+          // Delete old repoFile records for changed paths, then insert new ones
+          await tx.repoFile.deleteMany({
+            where: { repositoryId, path: { in: [...changedPaths] } },
           });
-        }
-      }
-
-      if (parsed.length > 0) {
-        const files = await tx.repoFile.findMany({
-          where: { repositoryId },
-          select: { id: true, path: true },
-        });
-        const fileIdByPath = new Map(files.map((file) => [file.path, file.id]));
-
-        const symbols: Prisma.SymbolCreateManyInput[] = [];
-        const dependencies: Prisma.DependencyCreateManyInput[] = [];
-
-        for (const { entry, result } of parsed) {
-          const fileId = fileIdByPath.get(entry.path);
-          if (!fileId) continue;
-          for (const symbol of result.symbols) {
-            symbols.push({
-              repositoryId,
-              fileId,
-              name: symbol.name,
-              type: symbol.type,
-              startLine: symbol.startLine,
-              endLine: symbol.endLine,
+          // Insert changed files
+          if (parsed.length > 0) {
+            await tx.repoFile.createMany({
+              data: parsed.map(({ entry, content, result }) => ({
+                repositoryId,
+                path: entry.path,
+                language: result.language,
+                content,
+                size: entry.size,
+                sha: entry.sha,
+              })),
             });
           }
-          for (const imp of result.imports) {
-            dependencies.push({
-              repositoryId,
-              fileId,
-              sourcePath: entry.path,
-              target: imp.specifier,
-              targetPath: resolveImport(entry.path, imp.specifier, availableFiles),
-              kind: imp.kind,
+        } else {
+          // Full re-index: delete everything and recreate
+          await tx.repoFile.deleteMany({ where: { repositoryId } });
+          if (parsed.length > 0) {
+            await tx.repoFile.createMany({
+              data: parsed.map(({ entry, content, result }) => ({
+                repositoryId,
+                path: entry.path,
+                language: result.language,
+                content,
+                size: entry.size,
+                sha: entry.sha,
+              })),
             });
           }
         }
 
-        if (symbols.length > 0) await tx.symbol.createMany({ data: symbols });
-        if (dependencies.length > 0) await tx.dependency.createMany({ data: dependencies });
-      }
-    }, { maxWait: 15_000, timeout: 60_000 });
+        if (parsed.length > 0) {
+          const files = await tx.repoFile.findMany({
+            where: { repositoryId },
+            select: { id: true, path: true },
+          });
+          const fileIdByPath = new Map(files.map((file) => [file.path, file.id]));
 
-    console.log(`[ingest] Completed: ${parsed.length} files parsed, ${unchangedCount} unchanged files skipped`);
+          const symbols: Prisma.SymbolCreateManyInput[] = [];
+          const dependencies: Prisma.DependencyCreateManyInput[] = [];
+
+          for (const { entry, result } of parsed) {
+            const fileId = fileIdByPath.get(entry.path);
+            if (!fileId) continue;
+            for (const symbol of result.symbols) {
+              symbols.push({
+                repositoryId,
+                fileId,
+                name: symbol.name,
+                type: symbol.type,
+                startLine: symbol.startLine,
+                endLine: symbol.endLine,
+              });
+            }
+            for (const imp of result.imports) {
+              dependencies.push({
+                repositoryId,
+                fileId,
+                sourcePath: entry.path,
+                target: imp.specifier,
+                targetPath: resolveImport(entry.path, imp.specifier, availableFiles),
+                kind: imp.kind,
+              });
+            }
+          }
+
+          if (symbols.length > 0) await tx.symbol.createMany({ data: symbols });
+          if (dependencies.length > 0) await tx.dependency.createMany({ data: dependencies });
+        }
+      },
+      { maxWait: 15_000, timeout: 60_000 },
+    );
+
+    console.log(
+      `[ingest] Completed: ${parsed.length} files parsed, ${unchangedCount} unchanged files skipped`,
+    );
 
     // ── FINALIZING ──────────────────────────────────────────────────────
     await updateJob(jobId, {

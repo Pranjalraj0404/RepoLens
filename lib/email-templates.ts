@@ -33,7 +33,10 @@ function emailShell(content: string): string {
 </html>`;
 }
 
-export function verificationEmail(name: string | null, token: string): { subject: string; html: string; text: string } {
+export function verificationEmail(
+  name: string | null,
+  token: string,
+): { subject: string; html: string; text: string } {
   const verifyUrl = `${BASE_URL}/api/auth/verify-email?token=${token}`;
   return {
     subject: "Verify your CodeAtlas email",
@@ -53,7 +56,10 @@ export function verificationEmail(name: string | null, token: string): { subject
   };
 }
 
-export function resetPasswordEmail(name: string | null, token: string): { subject: string; html: string; text: string } {
+export function resetPasswordEmail(
+  name: string | null,
+  token: string,
+): { subject: string; html: string; text: string } {
   const resetUrl = `${BASE_URL}/reset-password?token=${token}`;
   return {
     subject: "Reset your CodeAtlas password",

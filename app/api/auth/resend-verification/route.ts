@@ -12,7 +12,8 @@ export async function POST(req: Request) {
     if (!email || typeof email !== "string") {
       return NextResponse.json({
         success: true,
-        message: "If an unverified account exists for this email, a verification link has been sent.",
+        message:
+          "If an unverified account exists for this email, a verification link has been sent.",
       });
     }
 
@@ -25,7 +26,8 @@ export async function POST(req: Request) {
     if (!user || user.emailVerified) {
       return NextResponse.json({
         success: true,
-        message: "If an unverified account exists for this email, a verification link has been sent.",
+        message:
+          "If an unverified account exists for this email, a verification link has been sent.",
       });
     }
 
@@ -52,10 +54,13 @@ export async function POST(req: Request) {
     });
 
     if (!emailResult.success) {
-      return NextResponse.json({
-        success: false,
-        error: "We could not send the verification email right now. Please try again later.",
-      }, { status: 500 });
+      return NextResponse.json(
+        {
+          success: false,
+          error: "We could not send the verification email right now. Please try again later.",
+        },
+        { status: 500 },
+      );
     }
 
     return NextResponse.json({
@@ -64,6 +69,12 @@ export async function POST(req: Request) {
     });
   } catch (error) {
     console.error("[Resend Verification] Error:", error);
-    return NextResponse.json({ success: false, error: "Verification email could not be requested. Please try again later." }, { status: 503 });
+    return NextResponse.json(
+      {
+        success: false,
+        error: "Verification email could not be requested. Please try again later.",
+      },
+      { status: 503 },
+    );
   }
 }

@@ -10,10 +10,13 @@ export function GlobalSpotlight() {
   const [pos, setPos] = useState({ x: -200, y: -200 });
   const [visible, setVisible] = useState(false);
 
-  const onMove = useCallback((e: MouseEvent) => {
-    setPos({ x: e.clientX, y: e.clientY });
-    if (!visible) setVisible(true);
-  }, [visible]);
+  const onMove = useCallback(
+    (e: MouseEvent) => {
+      setPos({ x: e.clientX, y: e.clientY });
+      if (!visible) setVisible(true);
+    },
+    [visible],
+  );
 
   const onLeave = useCallback(() => setVisible(false), []);
 

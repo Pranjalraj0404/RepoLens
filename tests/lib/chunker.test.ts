@@ -60,9 +60,7 @@ describe("Code Chunker", () => {
         "}",
       ].join("\n");
 
-      const symbols = [
-        { name: "AuthService", type: "class", startLine: 1, endLine: 11 },
-      ];
+      const symbols = [{ name: "AuthService", type: "class", startLine: 1, endLine: 11 }];
 
       const chunks = chunkFile({ ...baseInput, content }, symbols);
       const classChunk = chunks.find((c) => c.symbolName === "AuthService");

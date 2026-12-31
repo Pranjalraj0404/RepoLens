@@ -8,10 +8,7 @@ export async function POST(req: Request) {
     const { token, password } = await req.json();
 
     if (!token || !password) {
-      return NextResponse.json(
-        { error: "Token and password are required." },
-        { status: 400 },
-      );
+      return NextResponse.json({ error: "Token and password are required." }, { status: 400 });
     }
 
     if (password.length < 8) {
@@ -27,18 +24,12 @@ export async function POST(req: Request) {
     });
 
     if (!resetToken) {
-      return NextResponse.json(
-        { error: "Invalid or expired reset link." },
-        { status: 400 },
-      );
+      return NextResponse.json({ error: "Invalid or expired reset link." }, { status: 400 });
     }
 
     // Check that this is a reset token
     if (!resetToken.identifier.startsWith("reset:")) {
-      return NextResponse.json(
-        { error: "Invalid or expired reset link." },
-        { status: 400 },
-      );
+      return NextResponse.json({ error: "Invalid or expired reset link." }, { status: 400 });
     }
 
     // Check expiry
@@ -77,9 +68,6 @@ export async function POST(req: Request) {
     });
   } catch (error) {
     console.error("[Reset Password] Error:", error);
-    return NextResponse.json(
-      { error: "Something went wrong. Please try again." },
-      { status: 500 },
-    );
+    return NextResponse.json({ error: "Something went wrong. Please try again." }, { status: 500 });
   }
 }

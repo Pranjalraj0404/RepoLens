@@ -41,7 +41,8 @@ export default function ForgotPasswordPage() {
           </Link>
           <h1 className="text-3xl font-bold tracking-tight text-zinc-100">Reset your password</h1>
           <p className="text-zinc-400 mt-2">
-            Enter the email address associated with your account and we&apos;ll send you a reset link.
+            Enter the email address associated with your account and we&apos;ll send you a reset
+            link.
           </p>
         </div>
 
@@ -50,7 +51,8 @@ export default function ForgotPasswordPage() {
             <div className="flex items-start gap-2 rounded-lg border border-green-500/30 bg-green-500/10 p-4 text-sm text-green-300">
               <CheckCircle className="mt-0.5 h-4 w-4 shrink-0" />
               <span>
-                If an account exists for <strong>{email}</strong>, you&apos;ll receive a password reset link shortly. Check your inbox and spam folder.
+                If an account exists for <strong>{email}</strong>, you&apos;ll receive a password
+                reset link shortly. Check your inbox and spam folder.
               </span>
             </div>
             <Link

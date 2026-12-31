@@ -36,15 +36,12 @@ export default function DashboardError({
         >
           <span className="text-2xl">⚠️</span>
         </div>
-        <h1
-          className="text-xl font-semibold mb-3"
-          style={{ color: "#f4f2eb" }}
-        >
+        <h1 className="text-xl font-semibold mb-3" style={{ color: "#f4f2eb" }}>
           Something went wrong
         </h1>
         <p className="text-sm mb-8" style={{ color: "#a3a19c" }}>
-          The dashboard encountered an error. This may be due to a temporary
-          database connection issue. Please try again.
+          The dashboard encountered an error. This may be due to a temporary database connection
+          issue. Please try again.
         </p>
         <div className="flex gap-4 justify-center">
           <button

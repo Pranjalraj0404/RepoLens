@@ -30,7 +30,7 @@ function UserAvatar({ user }: { user: UserMenuProps["user"] }) {
   return (
     <div
       className="h-8 w-8 rounded-full flex items-center justify-center text-sm font-medium"
-      style={{ background: 'rgba(170,48,0,0.2)', color: '#ffb59e' }}
+      style={{ background: "rgba(170,48,0,0.2)", color: "#ffb59e" }}
     >
       {user.name?.charAt(0)?.toUpperCase() || "U"}
     </div>
@@ -44,21 +44,23 @@ export function UserMenu({ user }: UserMenuProps) {
         <UserAvatar user={user} />
         <div className="hidden sm:block">
           <p className="text-sm font-medium text-white">{user.name}</p>
-          <p className="text-xs" style={{ color: '#8b949e' }}>{user.email}</p>
+          <p className="text-xs" style={{ color: "#8b949e" }}>
+            {user.email}
+          </p>
         </div>
       </div>
       <div className="flex items-center gap-2">
         <Link
           href="/settings"
           className="p-2 rounded-lg transition-colors hover:bg-white/5"
-          style={{ color: '#8b949e' }}
+          style={{ color: "#8b949e" }}
         >
           <span className="material-symbols-outlined">settings</span>
         </Link>
         <button
           onClick={() => signOut({ callbackUrl: "/" })}
           className="p-2 rounded-lg transition-colors hover:bg-white/5"
-          style={{ color: '#8b949e' }}
+          style={{ color: "#8b949e" }}
         >
           <span className="material-symbols-outlined">logout</span>
         </button>

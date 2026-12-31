@@ -16,7 +16,8 @@ export async function POST(req: Request) {
     if (!email || typeof email !== "string") {
       return NextResponse.json({
         success: true,
-        message: "If an account exists for this email, you will receive password reset instructions.",
+        message:
+          "If an account exists for this email, you will receive password reset instructions.",
       });
     }
 
@@ -30,7 +31,8 @@ export async function POST(req: Request) {
     if (!user) {
       return NextResponse.json({
         success: true,
-        message: "If an account exists for this email, you will receive password reset instructions.",
+        message:
+          "If an account exists for this email, you will receive password reset instructions.",
       });
     }
 
@@ -38,7 +40,8 @@ export async function POST(req: Request) {
     if (!user.passwordHash) {
       return NextResponse.json({
         success: true,
-        message: "If an account exists for this email, you will receive password reset instructions.",
+        message:
+          "If an account exists for this email, you will receive password reset instructions.",
       });
     }
 

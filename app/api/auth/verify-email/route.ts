@@ -8,9 +8,7 @@ export async function GET(req: Request) {
     const token = searchParams.get("token");
 
     if (!token) {
-      return NextResponse.redirect(
-        new URL("/login?error=Verification", req.url),
-      );
+      return NextResponse.redirect(new URL("/login?error=Verification", req.url));
     }
 
     // Find the verification token
@@ -19,18 +17,14 @@ export async function GET(req: Request) {
     });
 
     if (!verificationToken) {
-      return NextResponse.redirect(
-        new URL("/login?error=Verification", req.url),
-      );
+      return NextResponse.redirect(new URL("/login?error=Verification", req.url));
     }
 
     // Check expiry
     if (new Date() > verificationToken.expires) {
       // Clean up expired token
       await prisma.verificationToken.delete({ where: { token } });
-      return NextResponse.redirect(
-        new URL("/login?error=Verification", req.url),
-      );
+      return NextResponse.redirect(new URL("/login?error=Verification", req.url));
     }
 
     // Mark email as verified
@@ -42,13 +36,9 @@ export async function GET(req: Request) {
     // Delete the token (single use)
     await prisma.verificationToken.delete({ where: { token } });
 
-    return NextResponse.redirect(
-      new URL("/login?verified=true", req.url),
-    );
+    return NextResponse.redirect(new URL("/login?verified=true", req.url));
   } catch (error) {
     console.error("[Verify Email] Error:", error);
-    return NextResponse.redirect(
-      new URL("/login?error=Verification", req.url),
-    );
+    return NextResponse.redirect(new URL("/login?error=Verification", req.url));
   }
 }

@@ -16,11 +16,11 @@
 
 import { createHash } from "crypto";
 
-
 const DIMENSION = 384;
 
 const NGRAM_SIZE = 3;
 const SEED = 42;
+export const LOCAL_EMBEDDING_MODEL = "ngram-rp";
 
 export interface EmbeddingConfig {
   provider: "gemini" | "ngram-rp";
@@ -40,7 +40,7 @@ export function getEmbeddingConfig(): EmbeddingConfig {
   }
   return {
     provider: "ngram-rp",
-    model: "ngram-rp",
+    model: LOCAL_EMBEDDING_MODEL,
     dimensions: DIMENSION,
   };
 }
@@ -59,9 +59,7 @@ function hashString(s: string): number {
  * Returns +1 or -1 — used as the random projection weight.
  */
 function randomSign(ngramIdx: number, bucket: number): number {
-  const h = createHash("sha256")
-    .update(`${SEED}:${ngramIdx}:${bucket}`)
-    .digest();
+  const h = createHash("sha256").update(`${SEED}:${ngramIdx}:${bucket}`).digest();
   return h[0] % 2 === 0 ? 1 : -1;
 }
 
@@ -158,7 +156,28 @@ export async function generateEmbeddingAsync(text: string): Promise<Float32Array
   return (await generateEmbeddingsBatch([text]))[0];
 }
 
-export async function generateEmbeddingsBatch(texts: string[], batchSize = 20): Promise<Float32Array[]> {
+/** Keep a single indexing operation resilient without retrying a disabled provider per batch. */
+export function createEmbeddingSession() {
+  let useLocal = getEmbeddingConfig().provider !== "gemini";
+  return async (texts: string[]): Promise<{ vectors: Float32Array[]; model: string }> => {
+    if (!useLocal) {
+      const { model } = getEmbeddingConfig();
+      try {
+        return { vectors: await generateEmbeddingsBatch(texts), model };
+      } catch {
+        // Never label local vectors as Gemini vectors: the spaces are incompatible.
+        useLocal = true;
+        console.warn("[embedding] Gemini unavailable; using local embeddings for this operation");
+      }
+    }
+    return { vectors: texts.map(generateEmbedding), model: LOCAL_EMBEDDING_MODEL };
+  };
+}
+
+export async function generateEmbeddingsBatch(
+  texts: string[],
+  batchSize = 20,
+): Promise<Float32Array[]> {
   const config = getEmbeddingConfig();
   if (config.provider !== "gemini") return texts.map(generateEmbedding);
   const model = config.model.replace(/^models\//, "");
@@ -167,18 +186,26 @@ export async function generateEmbeddingsBatch(texts: string[], batchSize = 20): 
   batchSize = Math.max(1, Math.min(50, Math.floor(batchSize) || 20));
   for (let i = 0; i < texts.length; i += batchSize) {
     const slice = texts.slice(i, i + batchSize);
-    const request = () => fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:batchEmbedContents`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json", "x-goog-api-key": process.env.GEMINI_API_KEY! },
-      signal: AbortSignal.timeout(8_000),
-      body: JSON.stringify({ requests: slice.map((text) => ({
-        model: `models/${model}`, content: { parts: [{ text: text.trim() || "empty" }] }, outputDimensionality: DIMENSION,
-      })) }),
-    });
+    const request = () =>
+      fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:batchEmbedContents`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "x-goog-api-key": process.env.GEMINI_API_KEY!,
+        },
+        signal: AbortSignal.timeout(8_000),
+        body: JSON.stringify({
+          requests: slice.map((text) => ({
+            model: `models/${model}`,
+            content: { parts: [{ text: text.trim() || "empty" }] },
+            outputDimensionality: DIMENSION,
+          })),
+        }),
+      });
     let response = await request();
     if (response.status >= 500) response = await request();
     if (!response.ok) throw new Error(`Gemini embedding request failed (HTTP ${response.status})`);
-    const payload = await response.json() as { embeddings?: Array<{ values: number[] }> };
+    const payload = (await response.json()) as { embeddings?: Array<{ values: number[] }> };
     if (payload.embeddings?.length !== slice.length) throw new Error("Incomplete embedding batch");
     for (const embedding of payload.embeddings) {
       if (embedding.values.length !== DIMENSION || !embedding.values.every(Number.isFinite)) {

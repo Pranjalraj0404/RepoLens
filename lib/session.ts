@@ -27,7 +27,10 @@ export async function safeSession() {
     if (!session?.user) return null;
     return session;
   } catch (error) {
-    console.error("[Auth] Session check failed (safeSession):", error instanceof Error ? error.message : error);
+    console.error(
+      "[Auth] Session check failed (safeSession):",
+      error instanceof Error ? error.message : error,
+    );
     await clearSessionCookies();
     return null;
   }

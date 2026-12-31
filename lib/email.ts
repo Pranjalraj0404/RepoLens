@@ -40,7 +40,9 @@ export async function sendEmail(options: {
         return { success: false, error: result.error.message };
       }
 
-      console.log(`[Email] Resend → ${options.to.split("@")[1]} in ${duration}ms — id: ${result.data?.id}`);
+      console.log(
+        `[Email] Resend → ${options.to.split("@")[1]} in ${duration}ms — id: ${result.data?.id}`,
+      );
       return { success: true, messageId: result.data?.id };
     } catch (error) {
       const msg = error instanceof Error ? error.message : String(error);
@@ -61,7 +63,9 @@ export async function sendEmail(options: {
     });
 
     const duration = Date.now() - startTime;
-    console.log(`[Email] SMTP → ${options.to.split("@")[1]} in ${duration}ms — id: ${info.messageId}`);
+    console.log(
+      `[Email] SMTP → ${options.to.split("@")[1]} in ${duration}ms — id: ${info.messageId}`,
+    );
 
     let previewUrl: string | undefined;
     if (process.env.NODE_ENV !== "production" && info.messageId) {
@@ -106,7 +110,9 @@ async function getSmtpTransporter(): Promise<nodemailer.Transporter> {
   }
 
   // Ethereal fallback
-  console.warn("[Email] No email provider configured. Set RESEND_API_KEY or SMTP_USER+SMTP_PASSWORD in .env.local");
+  console.warn(
+    "[Email] No email provider configured. Set RESEND_API_KEY or SMTP_USER+SMTP_PASSWORD in .env.local",
+  );
   const testAccount = await nodemailer.createTestAccount();
   _transporter = nodemailer.createTransport({
     host: "smtp.ethereal.email",

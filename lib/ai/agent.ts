@@ -157,10 +157,7 @@ async function executeSearchCode(
   return { tool: "searchCode", result: resultText, evidence };
 }
 
-async function executeGetFile(
-  repositoryId: string,
-  args: { path: string },
-): Promise<ToolResult> {
+async function executeGetFile(repositoryId: string, args: { path: string }): Promise<ToolResult> {
   const file = await prisma.repoFile.findFirst({
     where: { repositoryId, path: args.path },
     include: {
@@ -180,10 +177,7 @@ async function executeGetFile(
   }
 
   const symbols = file.symbols
-    .map(
-      (s) =>
-        `  - ${s.type} ${s.name} (lines ${s.startLine}-${s.endLine})`,
-    )
+    .map((s) => `  - ${s.type} ${s.name} (lines ${s.startLine}-${s.endLine})`)
     .join("\n");
 
   const content = file.content ?? "(content not available)";
@@ -235,10 +229,12 @@ async function executeFindDependencies(
 
   const evidence = [
     { file: file.path, reason: "Target file" },
-    ...imports.filter((d) => d.targetPath).map((d) => ({
-      file: d.targetPath!,
-      reason: `Imported by ${file.path}`,
-    })),
+    ...imports
+      .filter((d) => d.targetPath)
+      .map((d) => ({
+        file: d.targetPath!,
+        reason: `Imported by ${file.path}`,
+      })),
     ...importedBy.map((d) => ({
       file: d.file.path,
       reason: `Imports ${file.path}`,
@@ -396,7 +392,9 @@ async function executeAnalyzeImpact(
     `Circular dependencies detected: ${graph.circularDependencies.length}`,
     "",
     ...graph.directDependents.slice(0, 15).map((d) => `  - [depth 1] ${d.path} (${d.kind})`),
-    ...graph.indirectDependents.slice(0, 15).map((d) => `  - [depth ${d.depth}] ${d.path} (via ${d.via.join(" -> ")})`),
+    ...graph.indirectDependents
+      .slice(0, 15)
+      .map((d) => `  - [depth ${d.depth}] ${d.path} (via ${d.via.join(" -> ")})`),
   ];
 
   const level = totalAffected > 5 ? "HIGH" : totalAffected > 2 ? "MEDIUM" : "LOW";
@@ -499,7 +497,7 @@ export async function runAgent(request: AgentRequest): Promise<AgentResponse> {
 
     if (toolBlocks.length === 0) {
       // No more tool calls — done
-      const answer = textBlocks.map((b) => b.type === "text" ? b.text : "").join("\n");
+      const answer = textBlocks.map((b) => (b.type === "text" ? b.text : "")).join("\n");
       return {
         answer,
         evidence: allEvidence,
@@ -525,7 +523,10 @@ export async function runAgent(request: AgentRequest): Promise<AgentResponse> {
       try {
         switch (toolName) {
           case "searchCode":
-            result = await executeSearchCode(repositoryId, toolArgs as { query: string; limit?: number });
+            result = await executeSearchCode(
+              repositoryId,
+              toolArgs as { query: string; limit?: number },
+            );
             break;
           case "getFile":
             result = await executeGetFile(repositoryId, toolArgs as { path: string });
@@ -534,7 +535,11 @@ export async function runAgent(request: AgentRequest): Promise<AgentResponse> {
             result = await executeFindDependencies(repositoryId, toolArgs as { path: string });
             break;
           case "searchCommits":
-            result = await executeSearchCommits(repositoryId, toolArgs as { path?: string; query?: string }, userId);
+            result = await executeSearchCommits(
+              repositoryId,
+              toolArgs as { path?: string; query?: string },
+              userId,
+            );
             break;
           case "analyzeImpact":
             result = await executeAnalyzeImpact(repositoryId, toolArgs as { target: string });
@@ -563,7 +568,13 @@ export async function runAgent(request: AgentRequest): Promise<AgentResponse> {
 
   // If we exhaust tool rounds, generate final answer
   const finalResponse = await provider.chat({
-    messages: [...messages, { role: "user", content: "Please provide your final answer now based on the evidence gathered." }],
+    messages: [
+      ...messages,
+      {
+        role: "user",
+        content: "Please provide your final answer now based on the evidence gathered.",
+      },
+    ],
     system: AGENT_SYSTEM_PROMPT,
     maxTokens: 2048,
   });
@@ -582,10 +593,16 @@ export async function runAgent(request: AgentRequest): Promise<AgentResponse> {
 /**
  * Streaming version of the agent loop.
  */
-export async function runAgentStream(
-  request: AgentRequest,
-): Promise<void> {
-  const { repositoryId, userId, question, conversationHistory = [], onChunk, onToolCall, onToolResult } = request;
+export async function runAgentStream(request: AgentRequest): Promise<void> {
+  const {
+    repositoryId,
+    userId,
+    question,
+    conversationHistory = [],
+    onChunk,
+    onToolCall,
+    onToolResult,
+  } = request;
 
   const repo = await prisma.repository.findFirst({
     where: { id: repositoryId, userId },
@@ -639,7 +656,10 @@ export async function runAgentStream(
       try {
         switch (tb.name) {
           case "searchCode":
-            result = await executeSearchCode(repositoryId, tb.input as { query: string; limit?: number });
+            result = await executeSearchCode(
+              repositoryId,
+              tb.input as { query: string; limit?: number },
+            );
             break;
           case "getFile":
             result = await executeGetFile(repositoryId, tb.input as { path: string });
@@ -648,7 +668,11 @@ export async function runAgentStream(
             result = await executeFindDependencies(repositoryId, tb.input as { path: string });
             break;
           case "searchCommits":
-            result = await executeSearchCommits(repositoryId, tb.input as { path?: string; query?: string }, userId);
+            result = await executeSearchCommits(
+              repositoryId,
+              tb.input as { path?: string; query?: string },
+              userId,
+            );
             break;
           case "analyzeImpact":
             result = await executeAnalyzeImpact(repositoryId, tb.input as { target: string });
@@ -657,7 +681,11 @@ export async function runAgentStream(
             result = { tool: tb.name, result: `Unknown tool: ${tb.name}`, evidence: [] };
         }
       } catch (err) {
-        result = { tool: tb.name, result: `Error: ${err instanceof Error ? err.message : "failed"}`, evidence: [] };
+        result = {
+          tool: tb.name,
+          result: `Error: ${err instanceof Error ? err.message : "failed"}`,
+          evidence: [],
+        };
       }
       onToolResult?.(tb.name, result.result);
       toolResults.push({ type: "tool_result", tool_use_id: tb.id, content: result.result });

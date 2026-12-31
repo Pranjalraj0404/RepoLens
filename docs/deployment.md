@@ -10,22 +10,22 @@ Copy `.env.example` to `.env.local` and fill in all required values.
 
 ### Required
 
-| Variable | Description | How to obtain |
-|----------|-------------|---------------|
-| `DATABASE_URL` | PostgreSQL connection string with pgvector | Neon, Supabase, Railway, or local Postgres |
-| `AUTH_SECRET` | Auth.js session secret | `openssl rand -base64 32` |
-| `GITHUB_CLIENT_ID` | GitHub OAuth app client ID | https://github.com/settings/developers |
-| `GITHUB_CLIENT_SECRET` | GitHub OAuth app client secret | Same as above |
-| `GOOGLE_CLIENT_ID` | Google OAuth client ID | https://console.cloud.google.com/apis/credentials |
-| `GOOGLE_CLIENT_SECRET` | Google OAuth client secret | Same as above |
+| Variable               | Description                                | How to obtain                                     |
+| ---------------------- | ------------------------------------------ | ------------------------------------------------- |
+| `DATABASE_URL`         | PostgreSQL connection string with pgvector | Neon, Supabase, Railway, or local Postgres        |
+| `AUTH_SECRET`          | Auth.js session secret                     | `openssl rand -base64 32`                         |
+| `GITHUB_CLIENT_ID`     | GitHub OAuth app client ID                 | https://github.com/settings/developers            |
+| `GITHUB_CLIENT_SECRET` | GitHub OAuth app client secret             | Same as above                                     |
+| `GOOGLE_CLIENT_ID`     | Google OAuth client ID                     | https://console.cloud.google.com/apis/credentials |
+| `GOOGLE_CLIENT_SECRET` | Google OAuth client secret                 | Same as above                                     |
 
 ### AI Provider (choose one)
 
-| Variable | Description |
-|----------|-------------|
-| `AI_PROVIDER` | `gemini` (default), `claude`, or `ollama` |
-| `GEMINI_API_KEY` | Google AI API key (for gemini provider) |
-| `ANTHROPIC_API_KEY` | Anthropic API key (for claude provider) |
+| Variable            | Description                               |
+| ------------------- | ----------------------------------------- |
+| `AI_PROVIDER`       | `gemini` (default), `claude`, or `ollama` |
+| `GEMINI_API_KEY`    | Google AI API key (for gemini provider)   |
+| `ANTHROPIC_API_KEY` | Anthropic API key (for claude provider)   |
 
 ## Local Development
 
@@ -150,16 +150,21 @@ pnpm build
 ## Troubleshooting
 
 ### "Missing required environment variable"
+
 Ensure all required variables are set in `.env.local`.
 
 ### "GitHub needs re-auth"
+
 The app requests `repo` scope for private repositories. Users must sign out and sign back in to grant the new scope.
 
 ### "AI provider not available"
+
 Check that your API key is set correctly for the chosen provider (`GEMINI_API_KEY`, `ANTHROPIC_API_KEY`, etc.).
 
 ### Database connection errors
+
 Verify `DATABASE_URL` is correct and the database server is running. For Neon, ensure `sslmode=require` is in the connection string.
 
 ### Build fails with Prisma errors
+
 Run `pnpm db:generate` to regenerate the Prisma client after schema changes.

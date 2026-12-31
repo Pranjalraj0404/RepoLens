@@ -90,7 +90,7 @@ function useDock() {
  * Uses forwardRef so framer-motion can attach its motion values.
  */
 const MotionLink = forwardRef<HTMLAnchorElement, React.ComponentProps<typeof Link>>(
-  (props, ref) => <Link {...props} ref={ref} />
+  (props, ref) => <Link {...props} ref={ref} />,
 );
 MotionLink.displayName = "MotionLink";
 
@@ -188,7 +188,11 @@ function DockItem({ children, className, onClick, href }: DockItemProps) {
           className={cn("relative inline-flex items-center justify-center", className)}
           tabIndex={0}
         >
-          <Link href={href} className="flex items-center justify-center w-full h-full" prefetch={true}>
+          <Link
+            href={href}
+            className="flex items-center justify-center w-full h-full"
+            prefetch={true}
+          >
             {content}
           </Link>
         </motion.div>

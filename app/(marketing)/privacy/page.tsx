@@ -104,43 +104,40 @@ export default function PrivacyPage() {
   return (
     <div className="py-16 sm:py-24">
       <div className="mx-auto max-w-3xl px-4 sm:px-6">
-        <p className="text-sm font-medium uppercase tracking-widest" style={{ color: '#aa3000' }}>
+        <p className="text-sm font-medium uppercase tracking-widest" style={{ color: "#aa3000" }}>
           Legal
         </p>
         <h1
           className="mt-3 text-3xl sm:text-4xl font-semibold tracking-tight"
-          style={{ color: '#f4f2eb' }}
+          style={{ color: "#f4f2eb" }}
         >
           Privacy Policy
         </h1>
-        <p className="mt-4 text-sm" style={{ color: '#8b949e' }}>
+        <p className="mt-4 text-sm" style={{ color: "#8b949e" }}>
           Last updated: draft (pre-launch). Effective for the CodeAtlas service.
         </p>
 
         <div
           className="mt-6 rounded-lg p-4 text-sm"
-          style={{ background: 'rgba(255,181,158,0.08)', border: '1px solid rgba(255,181,158,0.15)', color: '#ffb59e' }}
+          style={{
+            background: "rgba(255,181,158,0.08)",
+            border: "1px solid rgba(255,181,158,0.15)",
+            color: "#ffb59e",
+          }}
         >
-          <strong style={{ color: '#ffb59e' }}>Legal review required:</strong> this is a draft
-          privacy policy written by the product team. It must be reviewed by qualified legal
-          counsel before public launch.
+          <strong style={{ color: "#ffb59e" }}>Legal review required:</strong> this is a draft
+          privacy policy written by the product team. It must be reviewed by qualified legal counsel
+          before public launch.
         </div>
 
         <div className="mt-10 space-y-8">
           {SECTIONS.map((section) => (
             <section key={section.title}>
-              <h2
-                className="text-lg font-semibold"
-                style={{ color: '#f4f2eb' }}
-              >
+              <h2 className="text-lg font-semibold" style={{ color: "#f4f2eb" }}>
                 {section.title}
               </h2>
               {section.body.map((paragraph, i) => (
-                <p
-                  key={i}
-                  className="mt-3 text-sm leading-relaxed"
-                  style={{ color: '#a3a19c' }}
-                >
+                <p key={i} className="mt-3 text-sm leading-relaxed" style={{ color: "#a3a19c" }}>
                   {paragraph}
                 </p>
               ))}

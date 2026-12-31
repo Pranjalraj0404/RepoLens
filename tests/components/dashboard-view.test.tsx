@@ -46,7 +46,13 @@ describe("DashboardView", () => {
         job: null,
       },
     ];
-    render(<DashboardView user={{ name: "Ada" }} stats={{ ...ZERO_STATS, repositories: 1 }} repositories={repos} />);
+    render(
+      <DashboardView
+        user={{ name: "Ada" }}
+        stats={{ ...ZERO_STATS, repositories: 1 }}
+        repositories={repos}
+      />,
+    );
     expect(screen.getByText("my-repo")).toBeInTheDocument();
     expect(screen.getByText("user/my-repo")).toBeInTheDocument();
   });

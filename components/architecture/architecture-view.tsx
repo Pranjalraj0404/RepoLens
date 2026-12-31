@@ -103,17 +103,13 @@ export function ArchitectureView({
   const filteredNodes = useMemo(() => {
     const nodes = Array.from(dependencyGraph.keys());
     if (!searchQuery) return nodes.slice(0, 50);
-    return nodes
-      .filter((n) => n.toLowerCase().includes(searchQuery.toLowerCase()))
-      .slice(0, 50);
+    return nodes.filter((n) => n.toLowerCase().includes(searchQuery.toLowerCase())).slice(0, 50);
   }, [dependencyGraph, searchQuery]);
 
   // Get related dependencies for selected node
   const relatedDeps = useMemo(() => {
     if (!selectedNode) return [];
-    return dependencies.filter(
-      (d) => d.sourcePath === selectedNode || d.target === selectedNode,
-    );
+    return dependencies.filter((d) => d.sourcePath === selectedNode || d.target === selectedNode);
   }, [selectedNode, dependencies]);
 
   const repo = repositories[0];
@@ -123,7 +119,10 @@ export function ArchitectureView({
       <div className="flex flex-col h-full items-center justify-center p-8">
         <div
           className="max-w-md text-center rounded-2xl p-8"
-          style={{ background: "rgba(255,255,255,0.02)", border: "1px solid rgba(255,255,255,0.05)" }}
+          style={{
+            background: "rgba(255,255,255,0.02)",
+            border: "1px solid rgba(255,255,255,0.05)",
+          }}
         >
           <GitBranch size={48} style={{ color: "#8b949e" }} className="mx-auto mb-4" />
           <h2 className="text-xl font-semibold mb-2" style={{ color: "#f4f2eb" }}>
@@ -152,10 +151,7 @@ export function ArchitectureView({
   return (
     <div className="flex flex-col h-full">
       {/* Header */}
-      <div
-        className="px-6 py-4 border-b"
-        style={{ borderColor: "rgba(255,255,255,0.05)" }}
-      >
+      <div className="px-6 py-4 border-b" style={{ borderColor: "rgba(255,255,255,0.05)" }}>
         <div className="flex items-center justify-between mb-4">
           <div>
             <h1 className="text-2xl font-bold" style={{ color: "#f4f2eb" }}>
@@ -166,10 +162,16 @@ export function ArchitectureView({
             </p>
           </div>
           <div className="flex items-center gap-2">
-            <span className="text-xs px-2 py-1 rounded" style={{ background: "rgba(255,255,255,0.05)", color: "#8b949e" }}>
+            <span
+              className="text-xs px-2 py-1 rounded"
+              style={{ background: "rgba(255,255,255,0.05)", color: "#8b949e" }}
+            >
               {dependencies.length} dependencies
             </span>
-            <span className="text-xs px-2 py-1 rounded" style={{ background: "rgba(255,255,255,0.05)", color: "#8b949e" }}>
+            <span
+              className="text-xs px-2 py-1 rounded"
+              style={{ background: "rgba(255,255,255,0.05)", color: "#8b949e" }}
+            >
               {symbols.length} symbols
             </span>
           </div>
@@ -181,7 +183,11 @@ export function ArchitectureView({
             value={selectedRepo ?? ""}
             onChange={(e) => setSelectedRepo(e.target.value || null)}
             className="rounded-lg px-3 py-2 text-sm border outline-none"
-            style={{ background: "rgba(255,255,255,0.03)", borderColor: "rgba(255,255,255,0.08)", color: "#f4f2eb" }}
+            style={{
+              background: "rgba(255,255,255,0.03)",
+              borderColor: "rgba(255,255,255,0.08)",
+              color: "#f4f2eb",
+            }}
           >
             <option value="">All repositories</option>
             {repositories.map((r) => (
@@ -204,7 +210,11 @@ export function ArchitectureView({
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search components..."
               className="w-full rounded-lg pl-9 pr-3 py-2 text-sm border outline-none"
-              style={{ background: "rgba(255,255,255,0.03)", borderColor: "rgba(255,255,255,0.08)", color: "#f4f2eb" }}
+              style={{
+                background: "rgba(255,255,255,0.03)",
+                borderColor: "rgba(255,255,255,0.08)",
+                color: "#f4f2eb",
+              }}
             />
           </div>
         </div>
@@ -220,7 +230,10 @@ export function ArchitectureView({
           {/* Repository Overview */}
           {repo && (
             <div className="p-4 border-b" style={{ borderColor: "rgba(255,255,255,0.05)" }}>
-              <h3 className="text-xs font-semibold uppercase tracking-wider mb-2" style={{ color: "#8b949e" }}>
+              <h3
+                className="text-xs font-semibold uppercase tracking-wider mb-2"
+                style={{ color: "#8b949e" }}
+              >
                 Repository Overview
               </h3>
               <div className="space-y-1.5 text-sm">
@@ -249,7 +262,10 @@ export function ArchitectureView({
                   </div>
                 )}
               </div>
-              <div className="mt-3 p-2 rounded-lg text-xs" style={{ background: "rgba(255,181,158,0.06)", color: "#ffb59e" }}>
+              <div
+                className="mt-3 p-2 rounded-lg text-xs"
+                style={{ background: "rgba(255,181,158,0.06)", color: "#ffb59e" }}
+              >
                 {architecturePattern}
               </div>
             </div>
@@ -258,7 +274,10 @@ export function ArchitectureView({
           {/* Directory Structure */}
           {topDirs.length > 0 && (
             <div className="p-4 border-b" style={{ borderColor: "rgba(255,255,255,0.05)" }}>
-              <h3 className="text-xs font-semibold uppercase tracking-wider mb-2" style={{ color: "#8b949e" }}>
+              <h3
+                className="text-xs font-semibold uppercase tracking-wider mb-2"
+                style={{ color: "#8b949e" }}
+              >
                 Directory Structure
               </h3>
               <div className="space-y-1">
@@ -275,7 +294,10 @@ export function ArchitectureView({
           {/* Application Areas */}
           {activeAreas.length > 0 && (
             <div className="p-4 border-b" style={{ borderColor: "rgba(255,255,255,0.05)" }}>
-              <h3 className="text-xs font-semibold uppercase tracking-wider mb-2" style={{ color: "#8b949e" }}>
+              <h3
+                className="text-xs font-semibold uppercase tracking-wider mb-2"
+                style={{ color: "#8b949e" }}
+              >
                 Application Areas
               </h3>
               <div className="space-y-1">
@@ -294,7 +316,10 @@ export function ArchitectureView({
 
           {/* Component list */}
           <div className="p-4">
-            <h3 className="text-xs font-semibold uppercase tracking-wider mb-3" style={{ color: "#8b949e" }}>
+            <h3
+              className="text-xs font-semibold uppercase tracking-wider mb-3"
+              style={{ color: "#8b949e" }}
+            >
               Components ({filteredNodes.length})
             </h3>
             <div className="space-y-1">
@@ -343,7 +368,10 @@ export function ArchitectureView({
               {/* Outgoing dependencies */}
               <div
                 className="rounded-xl p-4"
-                style={{ background: "rgba(255,255,255,0.02)", border: "1px solid rgba(255,255,255,0.05)" }}
+                style={{
+                  background: "rgba(255,255,255,0.02)",
+                  border: "1px solid rgba(255,255,255,0.05)",
+                }}
               >
                 <h3 className="text-sm font-medium mb-3" style={{ color: "#f4f2eb" }}>
                   Depends on ({dependencyGraph.get(selectedNode)?.size ?? 0})
@@ -370,7 +398,10 @@ export function ArchitectureView({
               {/* Incoming dependencies */}
               <div
                 className="rounded-xl p-4"
-                style={{ background: "rgba(255,255,255,0.02)", border: "1px solid rgba(255,255,255,0.05)" }}
+                style={{
+                  background: "rgba(255,255,255,0.02)",
+                  border: "1px solid rgba(255,255,255,0.05)",
+                }}
               >
                 <h3 className="text-sm font-medium mb-3" style={{ color: "#f4f2eb" }}>
                   Used by ({relatedDeps.filter((d) => d.target === selectedNode).length})
@@ -394,7 +425,10 @@ export function ArchitectureView({
               {/* Symbols in this file */}
               <div
                 className="rounded-xl p-4"
-                style={{ background: "rgba(255,255,255,0.02)", border: "1px solid rgba(255,255,255,0.05)" }}
+                style={{
+                  background: "rgba(255,255,255,0.02)",
+                  border: "1px solid rgba(255,255,255,0.05)",
+                }}
               >
                 <h3 className="text-sm font-medium mb-3" style={{ color: "#f4f2eb" }}>
                   Symbols
@@ -403,12 +437,12 @@ export function ArchitectureView({
                   {symbols
                     .filter((s) => s.path === selectedNode)
                     .map((s) => (
-                      <div
-                        key={s.name}
-                        className="flex items-center justify-between text-sm"
-                      >
+                      <div key={s.name} className="flex items-center justify-between text-sm">
                         <span style={{ color: "#a3a19c" }}>{s.name}</span>
-                        <span className="text-xs px-2 py-0.5 rounded" style={{ background: "rgba(255,255,255,0.05)", color: "#8b949e" }}>
+                        <span
+                          className="text-xs px-2 py-0.5 rounded"
+                          style={{ background: "rgba(255,255,255,0.05)", color: "#8b949e" }}
+                        >
                           {s.type} · lines {s.startLine}-{s.endLine}
                         </span>
                       </div>
@@ -423,7 +457,8 @@ export function ArchitectureView({
                 Select a component
               </h3>
               <p className="text-sm max-w-md" style={{ color: "#8b949e" }}>
-                Click on a component from the list to view its dependencies, dependents, and symbols.
+                Click on a component from the list to view its dependencies, dependents, and
+                symbols.
               </p>
             </div>
           )}

@@ -26,10 +26,7 @@ interface ImpactResult {
   summary: string;
 }
 
-export async function POST(
-  request: NextRequest,
-  { params }: { params: Promise<{ id: string }> },
-) {
+export async function POST(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
     const session = await auth();
     if (!session?.user?.id) {
@@ -47,10 +44,7 @@ export async function POST(
     }
 
     if (repo.status !== "INDEXED") {
-      return NextResponse.json(
-        { error: "Repository is not indexed yet." },
-        { status: 400 },
-      );
+      return NextResponse.json({ error: "Repository is not indexed yet." }, { status: 400 });
     }
 
     // Rate limit: 20 requests per minute per user
@@ -147,9 +141,7 @@ export async function POST(
         repositoryId,
         OR: [
           { targetPath: { in: targetPaths } },
-          ...targetSymbolNames.size > 0
-            ? [{ target: { in: [...targetSymbolNames] } }]
-            : [],
+          ...(targetSymbolNames.size > 0 ? [{ target: { in: [...targetSymbolNames] } }] : []),
         ],
       },
       select: {
@@ -252,8 +244,7 @@ export async function POST(
     });
 
     // Determine impact level
-    const totalAffected =
-      directDependents.length + indirectDependents.length + indirectDeps.length;
+    const totalAffected = directDependents.length + indirectDependents.length + indirectDeps.length;
     let impactLevel: "low" | "medium" | "high" = "low";
     if (totalAffected > 10 || directDependents.length > 5) {
       impactLevel = "high";
@@ -266,7 +257,9 @@ export async function POST(
       `Changing "${target}" would directly affect ${directDependents.length} file(s).`,
     ];
     if (indirectDependents.length > 0) {
-      summaryParts.push(`${indirectDependents.length} additional file(s) could be indirectly affected.`);
+      summaryParts.push(
+        `${indirectDependents.length} additional file(s) could be indirectly affected.`,
+      );
     }
     if (affectedApis.length > 0) {
       summaryParts.push(`${affectedApis.length} exported API(s) are defined here.`);

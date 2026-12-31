@@ -8,10 +8,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@/services/auth";
 import { prisma } from "@/services/db";
 
-export async function GET(
-  _request: NextRequest,
-  { params }: { params: Promise<{ id: string }> },
-) {
+export async function GET(_request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
     const session = await auth();
     if (!session?.user?.id) {
@@ -47,10 +44,10 @@ export async function GET(
       messages,
     });
   } catch (error) {
-    console.error("[conversations] Messages error:", error instanceof Error ? error.message : "unknown");
-    return NextResponse.json(
-      { error: "Internal server error" },
-      { status: 500 },
+    console.error(
+      "[conversations] Messages error:",
+      error instanceof Error ? error.message : "unknown",
     );
+    return NextResponse.json({ error: "Internal server error" }, { status: 500 });
   }
 }

@@ -40,9 +40,7 @@ export function MessageBubble({ message }: MessageBubbleProps) {
       <div
         className={cn(
           "max-w-[85%] rounded-xl px-4 py-3",
-          isUser
-            ? "bg-primary/10 text-on-surface"
-            : "bg-white/5 text-on-surface",
+          isUser ? "bg-primary/10 text-on-surface" : "bg-white/5 text-on-surface",
         )}
       >
         {/* Content */}
@@ -53,9 +51,7 @@ export function MessageBubble({ message }: MessageBubbleProps) {
         {/* Evidence citations */}
         {message.evidence && message.evidence.length > 0 && (
           <div className="mt-3 border-t border-white/10 pt-3">
-            <p className="mb-2 text-xs font-medium text-on-surface-variant">
-              Sources:
-            </p>
+            <p className="mb-2 text-xs font-medium text-on-surface-variant">Sources:</p>
             <div className="flex flex-wrap gap-2">
               {message.evidence.map((ev, i) => (
                 <div
@@ -76,9 +72,7 @@ export function MessageBubble({ message }: MessageBubbleProps) {
                     />
                   </svg>
                   <span className="text-on-surface">{ev.file}</span>
-                  {ev.lines && (
-                    <span className="text-on-surface-variant">{ev.lines}</span>
-                  )}
+                  {ev.lines && <span className="text-on-surface-variant">{ev.lines}</span>}
                 </div>
               ))}
             </div>
@@ -95,14 +89,24 @@ export function MessageBubble({ message }: MessageBubbleProps) {
               {copied ? (
                 <>
                   <svg className="h-3 w-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeWidth={2}
+                      d="M5 13l4 4L19 7"
+                    />
                   </svg>
                   Copied
                 </>
               ) : (
                 <>
                   <svg className="h-3 w-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeWidth={2}
+                      d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"
+                    />
                   </svg>
                   Copy
                 </>
@@ -137,13 +141,7 @@ export function MessageBubble({ message }: MessageBubbleProps) {
  * Simple markdown renderer for AI responses.
  * Handles code blocks, inline code, bold, and links.
  */
-function MessageContent({
-  content,
-  isStreaming,
-}: {
-  content: string;
-  isStreaming?: boolean;
-}) {
+function MessageContent({ content, isStreaming }: { content: string; isStreaming?: boolean }) {
   if (!content) return null;
 
   // Split by code blocks
@@ -206,10 +204,7 @@ function renderInlineMarkdown(text: string): React.ReactNode[] {
     if (matched.startsWith("`")) {
       // Inline code
       parts.push(
-        <code
-          key={match.index}
-          className="rounded bg-white/10 px-1 py-0.5 text-sm text-primary"
-        >
+        <code key={match.index} className="rounded bg-white/10 px-1 py-0.5 text-sm text-primary">
           {matched.slice(1, -1)}
         </code>,
       );

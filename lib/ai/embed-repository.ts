@@ -12,7 +12,7 @@
 import { prisma } from "../db";
 import { chunkFile, chunkToEmbeddingText, type ChunkInput } from "./chunker";
 import { randomUUID } from "node:crypto";
-import { generateEmbeddingsBatch, getEmbeddingConfig, vectorToPgvector } from "./embeddings";
+import { createEmbeddingSession, vectorToPgvector } from "./embeddings";
 
 /**
  * Chunk and embed all files in a repository.
@@ -65,13 +65,15 @@ export async function embedRepository(
   try {
     const { cacheDeletePrefix } = await import("../cache");
     cacheDeletePrefix(`repo-access:${repositoryId}`);
-  } catch { /* cache module not critical */ }
+  } catch {
+    /* cache module not critical */
+  }
 
   let totalChunks = 0;
   let totalEmbeddings = 0;
   let embeddingsAvailable = true;
   const seen = new Set<string>();
-  const { model } = getEmbeddingConfig();
+  const embed = createEmbeddingSession();
 
   // Process files in batches
   const BATCH_SIZE = 50;
@@ -124,18 +126,27 @@ export async function embedRepository(
       return true;
     });
     for (let offset = 0; offset < unique.length; offset += 50) {
-      const rows = unique.slice(offset, offset + 50).map((chunk) => ({ ...chunk, id: randomUUID() }));
+      const rows = unique
+        .slice(offset, offset + 50)
+        .map((chunk) => ({ ...chunk, id: randomUUID() }));
       if (!rows.length) continue;
       const created = await db.codeChunk.createMany({ data: rows });
       totalChunks += created.count;
       if (!embeddingsAvailable) continue;
       try {
-        const vectors = await generateEmbeddingsBatch(rows.map(chunkToEmbeddingText));
-        const params = rows.flatMap((row, index) => [randomUUID(), row.id, vectorToPgvector(vectors[index]), model]);
-        const values = rows.map((_, index) => {
-          const n = index * 4;
-          return `($${n + 1}, $${n + 2}, $${n + 3}::vector, $${n + 4}, NOW())`;
-        }).join(", ");
+        const { vectors, model } = await embed(rows.map(chunkToEmbeddingText));
+        const params = rows.flatMap((row, index) => [
+          randomUUID(),
+          row.id,
+          vectorToPgvector(vectors[index]),
+          model,
+        ]);
+        const values = rows
+          .map((_, index) => {
+            const n = index * 4;
+            return `($${n + 1}, $${n + 2}, $${n + 3}::vector, $${n + 4}, NOW())`;
+          })
+          .join(", ");
         await db.$executeRawUnsafe(
           `INSERT INTO "Embedding" ("id", "chunkId", "vector", "model", "createdAt") VALUES ${values}
            ON CONFLICT ("chunkId") DO UPDATE SET "vector" = EXCLUDED."vector", "model" = EXCLUDED."model"`,

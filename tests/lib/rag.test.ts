@@ -105,21 +105,14 @@ describe("RAG System Prompts", () => {
 
   describe("truncateEvidence", () => {
     it("returns all chunks when under budget", () => {
-      const chunks = [
-        { content: "short" },
-        { content: "also short" },
-      ];
+      const chunks = [{ content: "short" }, { content: "also short" }];
       const result = truncateEvidence(chunks, 10000);
       expect(result.length).toBe(2);
     });
 
     it("truncates when over budget", () => {
       const bigContent = "x".repeat(40000); // ~10000 tokens
-      const chunks = [
-        { content: bigContent },
-        { content: bigContent },
-        { content: bigContent },
-      ];
+      const chunks = [{ content: bigContent }, { content: bigContent }, { content: bigContent }];
       const result = truncateEvidence(chunks, 5000); // 5000 tokens budget
       expect(result.length).toBeLessThan(3);
     });

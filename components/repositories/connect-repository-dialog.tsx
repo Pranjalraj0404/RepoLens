@@ -101,7 +101,11 @@ export function ConnectRepositoryDialog({ onConnected }: ConnectRepositoryDialog
       sessionStorage.removeItem("codeatlas:github-reauth-attempted");
       setLoad({ state: "ready", repositories: body.repositories ?? [] });
     } catch {
-      setLoad({ state: "error", message: "Could not reach the server. Please try again.", code: "NETWORK_ERROR" });
+      setLoad({
+        state: "error",
+        message: "Could not reach the server. Please try again.",
+        code: "NETWORK_ERROR",
+      });
     }
   }, []);
 
@@ -127,9 +131,13 @@ export function ConnectRepositoryDialog({ onConnected }: ConnectRepositoryDialog
         const message = body?.error?.message ?? "Could not connect this repository.";
 
         if (code === "GITHUB_NEEDS_REAUTH" || code === "GITHUB_NOT_LINKED") {
-          setConnectError("GitHub authorization is required. Please connect your GitHub account first.");
+          setConnectError(
+            "GitHub authorization is required. Please connect your GitHub account first.",
+          );
         } else if (code === "GITHUB_NOT_FOUND") {
-          setConnectError("Repository not found. Make sure the repository exists and you have access.");
+          setConnectError(
+            "Repository not found. Make sure the repository exists and you have access.",
+          );
         } else if (code === "GITHUB_RATE_LIMITED") {
           setConnectError("GitHub rate limit reached. Please try again in a few minutes.");
         } else {
@@ -184,7 +192,7 @@ export function ConnectRepositoryDialog({ onConnected }: ConnectRepositoryDialog
         <button
           type="button"
           className="inline-flex items-center gap-2 rounded-lg px-5 py-2.5 text-sm font-semibold transition-all hover:brightness-110"
-          style={{ background: '#ffb59e', color: '#0f111a' }}
+          style={{ background: "#ffb59e", color: "#0f111a" }}
         >
           <Link2 className="h-4 w-4" aria-hidden="true" />
           Connect GitHub Repository
@@ -192,11 +200,11 @@ export function ConnectRepositoryDialog({ onConnected }: ConnectRepositoryDialog
       </DialogTrigger>
       <DialogContent
         className="max-w-2xl border-0"
-        style={{ background: '#161820', borderColor: 'rgba(255,255,255,0.08)' }}
+        style={{ background: "#161820", borderColor: "rgba(255,255,255,0.08)" }}
       >
         <DialogHeader>
-          <DialogTitle style={{ color: '#f4f2eb' }}>Connect a repository</DialogTitle>
-          <DialogDescription style={{ color: '#a3a19c' }}>
+          <DialogTitle style={{ color: "#f4f2eb" }}>Connect a repository</DialogTitle>
+          <DialogDescription style={{ color: "#a3a19c" }}>
             Pick a GitHub repository to index. CodeAtlas fetches its source, extracts symbols, and
             maps file-to-file dependencies in the background.
           </DialogDescription>
@@ -207,29 +215,32 @@ export function ConnectRepositoryDialog({ onConnected }: ConnectRepositoryDialog
           <div className="flex flex-col items-center gap-4 py-8">
             <div
               className="w-16 h-16 rounded-2xl flex items-center justify-center"
-              style={{ background: 'rgba(255,181,158,0.1)', border: '1px solid rgba(255,181,158,0.15)' }}
+              style={{
+                background: "rgba(255,181,158,0.1)",
+                border: "1px solid rgba(255,181,158,0.15)",
+              }}
             >
-              <GithubIcon className="h-8 w-8" style={{ color: '#ffb59e' }} aria-hidden="true" />
+              <GithubIcon className="h-8 w-8" style={{ color: "#ffb59e" }} aria-hidden="true" />
             </div>
             <div className="text-center">
-              <p className="text-sm font-medium mb-1" style={{ color: '#f4f2eb' }}>
+              <p className="text-sm font-medium mb-1" style={{ color: "#f4f2eb" }}>
                 GitHub account not linked
               </p>
-              <p className="text-xs max-w-sm" style={{ color: '#a3a19c' }}>
-                To connect a repository, you need to sign in with GitHub first.
-                This grants CodeAtlas read-only access to your repositories.
+              <p className="text-xs max-w-sm" style={{ color: "#a3a19c" }}>
+                To connect a repository, you need to sign in with GitHub first. This grants
+                CodeAtlas read-only access to your repositories.
               </p>
             </div>
             <button
               type="button"
               onClick={handleGitHubSignIn}
               className="inline-flex items-center gap-2 rounded-lg px-6 py-2.5 text-sm font-semibold transition-all hover:brightness-110"
-              style={{ background: '#ffb59e', color: '#0f111a' }}
+              style={{ background: "#ffb59e", color: "#0f111a" }}
             >
               <GithubIcon className="h-4 w-4" aria-hidden="true" />
               Sign in with GitHub
             </button>
-            <p className="text-xs" style={{ color: 'rgba(163,161,156,0.6)' }}>
+            <p className="text-xs" style={{ color: "rgba(163,161,156,0.6)" }}>
               You can link both Google and GitHub to the same account.
             </p>
           </div>
@@ -240,24 +251,27 @@ export function ConnectRepositoryDialog({ onConnected }: ConnectRepositoryDialog
           <div className="flex flex-col items-center gap-4 py-8">
             <div
               className="w-16 h-16 rounded-2xl flex items-center justify-center"
-              style={{ background: 'rgba(255,181,158,0.1)', border: '1px solid rgba(255,181,158,0.15)' }}
+              style={{
+                background: "rgba(255,181,158,0.1)",
+                border: "1px solid rgba(255,181,158,0.15)",
+              }}
             >
-              <AlertCircle className="h-8 w-8" style={{ color: '#ffb59e' }} aria-hidden="true" />
+              <AlertCircle className="h-8 w-8" style={{ color: "#ffb59e" }} aria-hidden="true" />
             </div>
             <div className="text-center">
-              <p className="text-sm font-medium mb-1" style={{ color: '#f4f2eb' }}>
+              <p className="text-sm font-medium mb-1" style={{ color: "#f4f2eb" }}>
                 Repository access required
               </p>
-              <p className="text-xs max-w-sm" style={{ color: '#a3a19c' }}>
-                Your GitHub account needs repository read permission.
-                Please re-authorize to grant access to your repositories.
+              <p className="text-xs max-w-sm" style={{ color: "#a3a19c" }}>
+                Your GitHub account needs repository read permission. Please re-authorize to grant
+                access to your repositories.
               </p>
             </div>
             <button
               type="button"
               onClick={handleGitHubSignIn}
               className="inline-flex items-center gap-2 rounded-lg px-6 py-2.5 text-sm font-semibold transition-all hover:brightness-110"
-              style={{ background: '#ffb59e', color: '#0f111a' }}
+              style={{ background: "#ffb59e", color: "#0f111a" }}
             >
               <GithubIcon className="h-4 w-4" aria-hidden="true" />
               Re-authorize GitHub
@@ -270,16 +284,25 @@ export function ConnectRepositoryDialog({ onConnected }: ConnectRepositoryDialog
           <div className="flex flex-col items-center gap-3 p-6 text-center">
             <div
               className="w-12 h-12 rounded-xl flex items-center justify-center"
-              style={{ background: 'rgba(224,109,123,0.1)', border: '1px solid rgba(224,109,123,0.15)' }}
+              style={{
+                background: "rgba(224,109,123,0.1)",
+                border: "1px solid rgba(224,109,123,0.15)",
+              }}
             >
-              <AlertCircle className="h-6 w-6" style={{ color: '#e06d7b' }} aria-hidden="true" />
+              <AlertCircle className="h-6 w-6" style={{ color: "#e06d7b" }} aria-hidden="true" />
             </div>
-            <p className="text-sm" style={{ color: '#a3a19c' }}>{load.message}</p>
+            <p className="text-sm" style={{ color: "#a3a19c" }}>
+              {load.message}
+            </p>
             <button
               type="button"
               onClick={() => void loadRepositories()}
               className="inline-flex items-center gap-2 rounded-lg px-4 py-2 text-xs font-medium transition-all hover:brightness-110"
-              style={{ background: 'rgba(255,255,255,0.05)', color: '#f4f2eb', border: '1px solid rgba(255,255,255,0.08)' }}
+              style={{
+                background: "rgba(255,255,255,0.05)",
+                color: "#f4f2eb",
+                border: "1px solid rgba(255,255,255,0.08)",
+              }}
             >
               <RefreshCw className="h-4 w-4" aria-hidden="true" />
               Try again
@@ -294,7 +317,7 @@ export function ConnectRepositoryDialog({ onConnected }: ConnectRepositoryDialog
               <div
                 key={index}
                 className="h-14 w-full animate-pulse rounded-lg"
-                style={{ background: 'rgba(255,255,255,0.04)' }}
+                style={{ background: "rgba(255,255,255,0.04)" }}
               />
             ))}
           </div>
@@ -307,7 +330,7 @@ export function ConnectRepositoryDialog({ onConnected }: ConnectRepositoryDialog
             <div className="relative">
               <Search
                 className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2"
-                style={{ color: '#a3a19c' }}
+                style={{ color: "#a3a19c" }}
                 aria-hidden="true"
               />
               <input
@@ -316,17 +339,24 @@ export function ConnectRepositoryDialog({ onConnected }: ConnectRepositoryDialog
                 placeholder="Search your repositories..."
                 aria-label="Search repositories"
                 className="w-full rounded-lg border py-2.5 pl-9 pr-3 text-sm outline-none focus:ring-1"
-                style={{ background: 'rgba(255,255,255,0.03)', borderColor: 'rgba(255,255,255,0.08)', color: '#f4f2eb', '--tw-ring-color': '#ffb59e' } as React.CSSProperties}
+                style={
+                  {
+                    background: "rgba(255,255,255,0.03)",
+                    borderColor: "rgba(255,255,255,0.08)",
+                    color: "#f4f2eb",
+                    "--tw-ring-color": "#ffb59e",
+                  } as React.CSSProperties
+                }
               />
             </div>
 
             {/* Repository List */}
             <div
               className="max-h-80 min-h-40 overflow-y-auto rounded-lg border"
-              style={{ borderColor: 'rgba(255,255,255,0.06)' }}
+              style={{ borderColor: "rgba(255,255,255,0.06)" }}
             >
               {filtered.length === 0 ? (
-                <p className="p-6 text-center text-sm" style={{ color: '#a3a19c' }}>
+                <p className="p-6 text-center text-sm" style={{ color: "#a3a19c" }}>
                   {query
                     ? "No repositories match your search."
                     : "No repositories found. Make sure your GitHub account has repositories."}
@@ -336,15 +366,17 @@ export function ConnectRepositoryDialog({ onConnected }: ConnectRepositoryDialog
                   <div
                     key={repo.id}
                     className="flex items-center gap-3 border-b px-3 py-2.5 last:border-b-0 transition-colors hover:bg-white/[0.02]"
-                    style={{ borderColor: 'rgba(255,255,255,0.06)' }}
+                    style={{ borderColor: "rgba(255,255,255,0.06)" }}
                   >
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center gap-2">
-                        <p className="truncate text-sm font-medium" style={{ color: '#f4f2eb' }}>{repo.fullName}</p>
+                        <p className="truncate text-sm font-medium" style={{ color: "#f4f2eb" }}>
+                          {repo.fullName}
+                        </p>
                         {repo.isPrivate ? (
                           <span
                             className="inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[10px] font-medium"
-                            style={{ background: 'rgba(255,255,255,0.06)', color: '#a3a19c' }}
+                            style={{ background: "rgba(255,255,255,0.06)", color: "#a3a19c" }}
                           >
                             <Lock className="h-2.5 w-2.5" aria-hidden="true" />
                             Private
@@ -352,10 +384,14 @@ export function ConnectRepositoryDialog({ onConnected }: ConnectRepositoryDialog
                         ) : null}
                       </div>
                       {repo.description ? (
-                        <p className="truncate text-xs" style={{ color: '#a3a19c' }}>{repo.description}</p>
+                        <p className="truncate text-xs" style={{ color: "#a3a19c" }}>
+                          {repo.description}
+                        </p>
                       ) : null}
                     </div>
-                    <span className="text-xs flex-shrink-0" style={{ color: '#a3a19c' }}>{repo.language ?? "—"}</span>
+                    <span className="text-xs flex-shrink-0" style={{ color: "#a3a19c" }}>
+                      {repo.language ?? "—"}
+                    </span>
                     <button
                       type="button"
                       disabled={repo.connected || connecting === repo.fullName}
@@ -363,10 +399,18 @@ export function ConnectRepositoryDialog({ onConnected }: ConnectRepositoryDialog
                       className="inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition-all disabled:opacity-40 flex-shrink-0"
                       style={
                         repo.connected
-                          ? { background: 'rgba(109,213,160,0.08)', color: '#6dd5a0', border: '1px solid rgba(109,213,160,0.15)' }
+                          ? {
+                              background: "rgba(109,213,160,0.08)",
+                              color: "#6dd5a0",
+                              border: "1px solid rgba(109,213,160,0.15)",
+                            }
                           : connecting === repo.fullName
-                            ? { background: 'rgba(255,181,158,0.15)', color: '#ffb59e', border: '1px solid rgba(255,181,158,0.2)' }
-                            : { background: '#ffb59e', color: '#0f111a' }
+                            ? {
+                                background: "rgba(255,181,158,0.15)",
+                                color: "#ffb59e",
+                                border: "1px solid rgba(255,181,158,0.2)",
+                              }
+                            : { background: "#ffb59e", color: "#0f111a" }
                       }
                     >
                       {connecting === repo.fullName ? (
@@ -374,7 +418,11 @@ export function ConnectRepositoryDialog({ onConnected }: ConnectRepositoryDialog
                       ) : repo.connected ? (
                         <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
                       ) : null}
-                      {connecting === repo.fullName ? "Connecting..." : repo.connected ? "Connected" : "Connect"}
+                      {connecting === repo.fullName
+                        ? "Connecting..."
+                        : repo.connected
+                          ? "Connected"
+                          : "Connect"}
                     </button>
                   </div>
                 ))
@@ -387,11 +435,16 @@ export function ConnectRepositoryDialog({ onConnected }: ConnectRepositoryDialog
         {connectError ? (
           <div
             className="rounded-lg px-3 py-2.5 flex items-start gap-2"
-            style={{ background: 'rgba(224,109,123,0.08)', border: '1px solid rgba(224,109,123,0.15)' }}
+            style={{
+              background: "rgba(224,109,123,0.08)",
+              border: "1px solid rgba(224,109,123,0.15)",
+            }}
             role="alert"
           >
-            <AlertCircle className="h-4 w-4 mt-0.5 flex-shrink-0" style={{ color: '#e06d7b' }} />
-            <p className="text-xs" style={{ color: '#e06d7b' }}>{connectError}</p>
+            <AlertCircle className="h-4 w-4 mt-0.5 flex-shrink-0" style={{ color: "#e06d7b" }} />
+            <p className="text-xs" style={{ color: "#e06d7b" }}>
+              {connectError}
+            </p>
           </div>
         ) : null}
 
@@ -399,15 +452,20 @@ export function ConnectRepositoryDialog({ onConnected }: ConnectRepositoryDialog
         {connectSuccess ? (
           <div
             className="rounded-lg px-3 py-2.5 flex items-start gap-2"
-            style={{ background: 'rgba(109,213,160,0.08)', border: '1px solid rgba(109,213,160,0.15)' }}
+            style={{
+              background: "rgba(109,213,160,0.08)",
+              border: "1px solid rgba(109,213,160,0.15)",
+            }}
             role="status"
           >
-            <CheckCircle2 className="h-4 w-4 mt-0.5 flex-shrink-0" style={{ color: '#6dd5a0' }} />
-            <p className="text-xs" style={{ color: '#6dd5a0' }}>{connectSuccess}</p>
+            <CheckCircle2 className="h-4 w-4 mt-0.5 flex-shrink-0" style={{ color: "#6dd5a0" }} />
+            <p className="text-xs" style={{ color: "#6dd5a0" }}>
+              {connectSuccess}
+            </p>
           </div>
         ) : null}
 
-        <p className="text-xs" style={{ color: '#a3a19c' }}>
+        <p className="text-xs" style={{ color: "#a3a19c" }}>
           Indexing runs in the background — you can leave this page while it completes.
         </p>
       </DialogContent>

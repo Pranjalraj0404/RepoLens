@@ -11,11 +11,7 @@
 import { getAIProvider } from "./providers";
 import type { ChatMessage } from "./providers/types";
 import { searchCode, type SearchResult } from "./vector-search";
-import {
-  RAG_SYSTEM_PROMPT,
-  buildEvidenceContext,
-  truncateEvidence,
-} from "./system-prompts";
+import { RAG_SYSTEM_PROMPT, buildEvidenceContext, truncateEvidence } from "./system-prompts";
 import { prisma } from "../db";
 import { cacheGetOrSet } from "../cache";
 
@@ -216,13 +212,12 @@ function extractEvidence(
   }
 
   // 2. Fallback: match file path references ONLY against retrieved chunks
-  const filePattern = /([a-zA-Z0-9_\-./]+\.(?:ts|tsx|js|jsx|java|py|go|rs|cpp|c|h|css|html|json|yaml|yml|md|sql))/gi;
+  const filePattern =
+    /([a-zA-Z0-9_\-./]+\.(?:ts|tsx|js|jsx|java|py|go|rs|cpp|c|h|css|html|json|yaml|yml|md|sql))/gi;
   let match;
   while ((match = filePattern.exec(answer)) !== null) {
     const filePath = match[1];
-    const chunk = chunks.find(
-      (c) => c.path === filePath || filePath.endsWith(c.path),
-    );
+    const chunk = chunks.find((c) => c.path === filePath || filePath.endsWith(c.path));
     if (!chunk) continue; // Ignore unretrieved/hallucinated file paths
 
     evidence.push({
@@ -248,10 +243,7 @@ function extractEvidence(
 /**
  * Determine confidence based on evidence quality and answer content.
  */
-function determineConfidence(
-  chunks: SearchResult[],
-  answer: string,
-): "high" | "medium" | "low" {
+function determineConfidence(chunks: SearchResult[], answer: string): "high" | "medium" | "low" {
   // No evidence found
   if (chunks.length === 0) return "low";
 
